@@ -5,257 +5,1278 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f5f7">
   <title>Zhang Portfolio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d1d1f'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' fill='%23fff' font-family='system-ui,sans-serif' font-weight='700' font-size='34'%3EZ%3C/text%3E%3C/svg%3E">
   <style>
-    :root { --ink:#1d1d1f; --muted:#6e6e73; --line:#d2d2d7; --paper:#f5f5f7; --card:#fff; --blue:#0071e3; }
+    :root {
+      --ink:#1d1d1f;
+      --muted:#6e6e73;
+      --line:#d2d2d7;
+      --paper:#f5f5f7;
+      --card:#fff;
+      --blue:#0071e3;
+      --accent:#7c63e6;
+      --ease-out:cubic-bezier(.22,1,.36,1);
+      --ease-std:cubic-bezier(.2,.7,.2,1);
+    }
     * { box-sizing:border-box; }
     html { scroll-behavior:smooth; }
-    body { margin:0; min-width:320px; color:var(--ink); background:var(--paper); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif; -webkit-font-smoothing:antialiased; }
-    button { font:inherit; }
-    .sidebar { position:fixed; z-index:10; inset:0 auto 0 0; width:242px; padding:29px 22px 22px; background:rgba(255,255,255,.76); border-right:1px solid rgba(0,0,0,.08); backdrop-filter:blur(24px) saturate(1.35); -webkit-backdrop-filter:blur(24px) saturate(1.35); display:flex; flex-direction:column; }
+    body {
+      margin:0;
+      min-width:320px;
+      color:var(--ink);
+      background:var(--paper);
+      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+      -webkit-font-smoothing:antialiased;
+      text-rendering:optimizeLegibility;
+    }
+    button { font:inherit; color:inherit; }
+    a:focus-visible,button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .sr-only {
+      position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+      overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
+    }
+
+    /* Scroll progress hairline */
+    .scroll-progress {
+      position:fixed; top:0; left:0; right:0; height:2px; z-index:40;
+      pointer-events:none; background:transparent;
+    }
+    .scroll-progress span {
+      display:block; height:100%; width:100%; background:var(--ink);
+      transform-origin:left center; transform:scaleX(0);
+      transition:transform .08s linear;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position:fixed; z-index:30; inset:0 auto 0 0; width:242px;
+      padding:29px 22px 22px;
+      background:rgba(255,255,255,.78);
+      border-right:1px solid rgba(0,0,0,.08);
+      backdrop-filter:blur(24px) saturate(1.35);
+      -webkit-backdrop-filter:blur(24px) saturate(1.35);
+      display:flex; flex-direction:column;
+    }
+    .sidebar-backdrop {
+      position:fixed; inset:0; z-index:25;
+      background:rgba(0,0,0,.28); backdrop-filter:blur(2px);
+      opacity:0; visibility:hidden; pointer-events:none;
+      transition:opacity .28s var(--ease-std), visibility .28s;
+    }
+    .sidebar-backdrop.open { opacity:1; visibility:visible; pointer-events:auto; }
     .mark { color:var(--ink); font-size:15px; font-weight:650; letter-spacing:-.03em; text-decoration:none; }
     .mark small { display:block; margin-top:4px; color:var(--muted); font-size:11px; font-weight:500; letter-spacing:.01em; }
-    .nav { margin-top:69px; display:grid; gap:5px; }
-    .nav a,.nav button { width:100%; min-height:40px; padding:0 12px; color:var(--muted); cursor:pointer; border:0; border-radius:10px; text-align:left; background:transparent; font-size:13px; font-weight:500; text-decoration:none; display:flex; align-items:center; transition:background .18s,color .18s,transform .18s; }
-    .nav button { border-radius:10px; }
-    .nav a:hover,.nav button:hover { color:var(--ink); background:rgba(0,0,0,.045); }
-    .nav button:active { transform:scale(.98); }
-    .nav a.active,.nav button.active { color:#fff; background:var(--ink); box-shadow:0 3px 10px rgba(0,0,0,.12); }
-    .nav button.active { border-radius:10px; }
-    .nav-label { margin:22px 12px 5px; color:#86868b; font-size:10px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; }
+    .nav { margin-top:64px; display:grid; gap:5px; }
+    .nav a,.nav button {
+      position:relative; width:100%; min-height:40px; padding:0 12px;
+      color:var(--muted); cursor:pointer; border:0; border-radius:10px;
+      text-align:left; background:transparent; font-size:13px; font-weight:500;
+      text-decoration:none; display:flex; align-items:center; justify-content:space-between;
+      transition:background .22s var(--ease-std), color .22s var(--ease-std), transform .16s var(--ease-std), box-shadow .22s var(--ease-std);
+    }
+    .nav a:hover,.nav button:hover { color:var(--ink); background:rgba(0,0,0,.048); }
+    .nav a:active,.nav button:active { transform:scale(.98); }
+    .nav a.active,.nav button.active {
+      color:#fff; background:var(--ink);
+      box-shadow:0 4px 14px rgba(0,0,0,.14);
+    }
+    .nav button .nav-dot {
+      width:6px; height:6px; border-radius:50%; background:currentColor;
+      opacity:0; transform:scale(.5);
+      transition:opacity .2s, transform .2s var(--ease-out);
+    }
+    .nav button.active .nav-dot { opacity:.75; transform:scale(1); }
+    .nav-label { margin:24px 12px 6px; color:#86868b; font-size:10px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; }
     .sidebar-foot { margin-top:auto; color:var(--muted); font-size:11px; line-height:1.55; }
-    .sidebar-foot a { color:var(--ink); text-decoration:none; }
-    main { margin-left:242px; padding:29px 30px 45px; }
-    .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:75px; }
+    .sidebar-foot a { color:var(--ink); text-decoration:none; border-bottom:1px solid transparent; transition:border-color .2s; }
+    .sidebar-foot a:hover { border-color:var(--ink); }
+
+    /* Main */
+    main { margin-left:242px; padding:29px 30px 64px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:28px; }
     .eyebrow { margin:0; color:var(--muted); font-size:12px; letter-spacing:.01em; }
     .count { color:var(--muted); font-size:12px; white-space:nowrap; }
-    .intro { max-width:760px; margin-bottom:75px; }
-    h1 { max-width:740px; margin:0; font-size:clamp(47px,6.9vw,108px); font-weight:600; letter-spacing:-.075em; line-height:.94; }
-    .intro p { max-width:490px; margin:25px 0 0; color:var(--muted); font-size:15px; line-height:1.55; }
-    .hero-panel { position:relative; min-height:calc(100svh - 58px); overflow:hidden; display:flex; align-items:flex-end; padding:clamp(25px,4vw,62px); color:#fff; background:#171719; border-radius:6px; isolation:isolate; }
-    .hero-panel::after { content:""; position:absolute; z-index:-1; inset:0; background:linear-gradient(90deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.18) 63%,rgba(0,0,0,.04)); }
-    .hero-image { position:absolute; z-index:-2; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 32%; filter:saturate(.92) contrast(1.04); }
+
+    /* Hero Cover */
+    .hero-panel {
+      position:relative; min-height:calc(100svh - 58px); overflow:hidden;
+      display:flex; align-items:flex-end;
+      padding:clamp(25px,4vw,62px);
+      color:#fff; background:#171719; border-radius:8px; isolation:isolate;
+      box-shadow:0 1px 0 rgba(0,0,0,.04);
+    }
     .cover-hero { background:#fff; }
-    .cover-hero::after { background:transparent; }
-    .cover-hero .hero-image { object-position:center; filter:none; }
-    .cover-hero .hero-copy { display:none; }
-    .cover-hero .hero-scroll { color:var(--ink); border-color:rgba(0,0,0,.18); background:rgba(255,255,255,.7); }
-    .cover-hero .hero-scroll:hover { background:rgba(255,255,255,.95); }
-    .hero-copy { max-width:850px; }
-    .hero-kicker { display:flex; align-items:center; gap:10px; margin:0 0 20px; color:rgba(255,255,255,.68); font-size:11px; font-weight:550; letter-spacing:.08em; text-transform:uppercase; }
-    .hero-kicker::before { content:""; width:24px; height:1px; background:currentColor; }
-    .hero-panel h1 { max-width:800px; color:#fff; font-size:clamp(58px,9.2vw,147px); font-weight:560; letter-spacing:-.084em; line-height:.82; }
-    .hero-panel h1 span { display:block; margin-left:clamp(26px,8vw,132px); }
-    .hero-description { max-width:365px; margin:28px 0 0; color:rgba(255,255,255,.78); font-size:14px; line-height:1.55; }
-    .hero-scroll { position:absolute; right:clamp(22px,3vw,45px); bottom:clamp(23px,4vw,57px); width:46px; height:46px; display:grid; place-items:center; color:#fff; border:1px solid rgba(255,255,255,.48); border-radius:50%; background:rgba(255,255,255,.07); text-decoration:none; font-size:20px; transition:background .2s,transform .2s; }
-    .hero-scroll:hover { background:rgba(255,255,255,.2); transform:translateY(3px); }
-    .profile { padding:clamp(90px,14vw,190px) max(1px,4vw); }
+    .hero-image {
+      position:absolute; z-index:-2; inset:0; width:100%; height:100%;
+      object-fit:cover; object-position:center;
+      animation:heroFadeIn .95s var(--ease-out) both;
+      will-change:transform;
+    }
+    @keyframes heroFadeIn {
+      from { opacity:0; transform:scale(1.03); }
+      to { opacity:1; transform:scale(1); }
+    }
+    .hero-scroll {
+      position:absolute; right:clamp(22px,3vw,45px); bottom:clamp(23px,4vw,57px);
+      width:46px; height:46px; display:grid; place-items:center;
+      color:var(--ink); border:1px solid rgba(0,0,0,.16); border-radius:50%;
+      background:rgba(255,255,255,.76); backdrop-filter:blur(10px);
+      text-decoration:none; font-size:19px;
+      transition:background .22s, transform .22s var(--ease-out), box-shadow .22s;
+      animation:scrollFloat 2.8s ease-in-out infinite;
+    }
+    .hero-scroll:hover {
+      background:rgba(255,255,255,.98);
+      transform:translateY(3px) scale(1.04);
+      box-shadow:0 8px 24px rgba(0,0,0,.08);
+      animation-play-state:paused;
+    }
+    @keyframes scrollFloat {
+      0%,100% { transform:translateY(0); }
+      50% { transform:translateY(5px); }
+    }
+
+    /* Profile */
+    .profile { padding:clamp(88px,12vw,168px) max(1px,4vw); }
     .section-index { color:var(--muted); font-size:11px; letter-spacing:.06em; text-transform:uppercase; }
     .profile-grid { display:grid; grid-template-columns:minmax(120px,.55fr) minmax(0,1.45fr); gap:30px; }
     .profile-title { max-width:760px; margin:0; font-size:clamp(39px,5.5vw,85px); font-weight:560; letter-spacing:-.07em; line-height:.94; }
-    .profile-intro { max-width:600px; margin:38px 0 70px; font-size:clamp(17px,1.8vw,25px); line-height:1.34; letter-spacing:-.025em; }
+    .profile-intro { max-width:600px; margin:38px 0 64px; font-size:clamp(17px,1.8vw,25px); line-height:1.34; letter-spacing:-.025em; }
     .profile-note { max-width:452px; margin:0 0 48px; color:var(--muted); font-size:14px; line-height:1.65; }
     .disciplines { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border-top:1px solid var(--line); }
-    .discipline { min-height:170px; padding:20px 20px 22px 0; border-bottom:1px solid var(--line); }
-    .discipline:nth-child(odd) { padding-right:25px; border-right:1px solid var(--line); }
-    .discipline:nth-child(even) { padding-left:25px; }
+    .discipline {
+      min-height:164px; padding:22px 22px 24px 0; border-bottom:1px solid var(--line);
+      transition:background .25s var(--ease-std), padding-left .25s var(--ease-out);
+    }
+    .discipline:nth-child(odd) { padding-right:26px; border-right:1px solid var(--line); }
+    .discipline:nth-child(even) { padding-left:26px; }
     .discipline h3 { margin:0 0 12px; font-size:14px; font-weight:600; letter-spacing:-.02em; }
-    .discipline p { max-width:255px; margin:0; color:var(--muted); font-size:12px; line-height:1.55; }
-    .projects { padding:clamp(78px,10vw,150px) 0 0; border-top:1px solid var(--line); }
-    #aigc-workflow,#aigc-gallery,#youngkit-gallery,#past-gallery { scroll-margin-top:29px; }
-    .projects-head { display:flex; align-items:end; justify-content:space-between; gap:20px; padding:0 max(1px,4vw) 28px; }
+    .discipline p { max-width:270px; margin:0; color:var(--muted); font-size:12.5px; line-height:1.6; }
+
+    /* Reveal animation */
+    [data-reveal] {
+      opacity:0; transform:translateY(20px);
+      transition:opacity .7s var(--ease-out), transform .7s var(--ease-out);
+      transition-delay:var(--rd, 0ms);
+    }
+    [data-reveal].in-view { opacity:1; transform:translateY(0); }
+
+    /* Projects */
+    .projects { padding:clamp(72px,9vw,136px) 0 0; border-top:1px solid var(--line); }
+    #aigc-workflow,#aigc-gallery,#youngkit-gallery,#past-gallery { scroll-margin-top:24px; }
+    .projects-head { display:flex; align-items:end; justify-content:space-between; gap:20px; padding:0 max(1px,4vw) 30px; }
     .projects-head h2 { margin:10px 0 0; font-size:clamp(38px,5vw,75px); font-weight:560; line-height:.9; letter-spacing:-.07em; }
-    .projects-head p { max-width:270px; margin:0; color:var(--muted); font-size:12px; line-height:1.55; }
+    .projects-head p { max-width:290px; margin:0; color:var(--muted); font-size:12.5px; line-height:1.6; }
     .project-list { border-top:1px solid var(--line); }
-    .project { position:relative; min-height:clamp(178px,20vw,280px); display:grid; grid-template-columns:70px minmax(200px,1fr) 145px; align-items:center; gap:20px; padding:18px max(1px,4vw); border-bottom:1px solid var(--line); overflow:hidden; color:var(--ink); text-decoration:none; }
-    .project::before { content:""; position:absolute; z-index:-1; inset:0; background:#fff; transform:scaleY(0); transform-origin:bottom; transition:transform .35s cubic-bezier(.2,.7,.2,1); }
-    .project:hover::before { transform:scaleY(1); }
-    .project-number,.project-type { color:var(--muted); font-size:11px; letter-spacing:.06em; }
-    .project-name { display:flex; flex-wrap:wrap; align-items:baseline; gap:10px 15px; margin:0; font-size:clamp(25px,3.5vw,55px); font-weight:560; letter-spacing:-.065em; line-height:.95; }
-    .project-name small { color:var(--muted); font-size:11px; font-weight:500; letter-spacing:0; }
-    .project-thumb { width:100%; height:100%; min-height:130px; object-fit:cover; opacity:.96; transition:transform .45s cubic-bezier(.2,.7,.2,1); }
-    .project:hover .project-thumb { transform:scale(1.045); }
-    .gallery-section { padding:clamp(78px,11vw,150px) max(1px,4vw) 0; }
-    .gallery-section[hidden],.project-workflow[hidden] { display:none; }
-    .gallery-section .topbar { margin-bottom:42px; }
-    .category-gallery { padding:34px max(1px,4vw) 52px; border-bottom:1px solid var(--line); background:rgba(255,255,255,.38); }
-    .category-gallery .topbar { margin-bottom:28px; }
-    .gallery { columns:3 240px; column-gap:12px; }
-    .workflow-card { position:relative; column-span:all; overflow:hidden; margin:0 0 28px; padding:clamp(24px,4vw,54px); color:var(--ink); background:#ececef; border-radius:6px; isolation:isolate; }
-    .project-workflow { column-span:initial; margin:0; border-radius:0; border-bottom:1px solid var(--line); }
-    .workflow-card::before { content:""; position:absolute; z-index:-1; width:min(58vw,780px); aspect-ratio:1; right:-16%; top:-61%; border-radius:50%; background:radial-gradient(circle,rgba(157,112,255,.22),rgba(39,87,255,.08) 38%,transparent 70%); filter:blur(6px); }
-    .workflow-eyebrow { display:flex; align-items:center; gap:9px; margin:0 0 26px; color:var(--muted); font-size:10px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; }
+    .project {
+      position:relative; min-height:clamp(146px,15vw,210px);
+      display:grid;
+      grid-template-columns:56px minmax(200px,1fr) 112px 192px;
+      align-items:center; gap:20px;
+      padding:18px max(1px,4vw);
+      border-bottom:1px solid var(--line);
+      overflow:hidden; color:var(--ink); text-decoration:none;
+      isolation:isolate;
+      transition:border-color .25s;
+    }
+    .project::before {
+      content:""; position:absolute; z-index:-1; inset:0; background:#fff;
+      transform:scaleY(0); transform-origin:bottom;
+      transition:transform .38s var(--ease-out);
+    }
+    .project:hover::before,.project[aria-expanded="true"]::before { transform:scaleY(1); }
+    .project-number { color:var(--muted); font-size:11px; letter-spacing:.06em; font-variant-numeric:tabular-nums; }
+    .project-name {
+      display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 14px;
+      margin:0; font-size:clamp(26px,3.2vw,48px); font-weight:560;
+      letter-spacing:-.06em; line-height:1;
+      transition:transform .32s var(--ease-out);
+    }
+    .project:hover .project-name { transform:translateX(5px); }
+    .project-name small { color:var(--muted); font-size:12px; font-weight:500; letter-spacing:0; }
+    .project-meta {
+      display:flex; align-items:center; justify-content:flex-end; gap:10px;
+      color:var(--muted); font-size:11px; letter-spacing:.06em; white-space:nowrap;
+    }
+    .project-toggle {
+      width:26px; height:26px; border-radius:50%;
+      border:1px solid var(--line); display:grid; place-items:center;
+      font-size:15px; line-height:1; color:var(--ink);
+      transition:transform .32s var(--ease-out), background .22s, border-color .22s, color .22s;
+    }
+    .project:hover .project-toggle { border-color:var(--ink); }
+    .project[aria-expanded="true"] .project-toggle {
+      transform:rotate(45deg); background:var(--ink); border-color:var(--ink); color:#fff;
+    }
+    .project-thumb-wrap {
+      width:100%; aspect-ratio:4 / 3; border-radius:6px; overflow:hidden;
+      background:#e8e8ed;
+    }
+    .project-thumb {
+      display:block; width:100%; height:100%; object-fit:cover;
+      transition:transform .55s var(--ease-out), filter .35s;
+    }
+    .project:hover .project-thumb { transform:scale(1.055); filter:saturate(1.04); }
+
+    /* Expandable panels */
+    .project-panel {
+      overflow:hidden;
+      border-bottom:1px solid var(--line);
+      background:rgba(255,255,255,.45);
+    }
+    .project-panel[hidden] { display:none; }
+    .project-panel.is-entering { animation:panelReveal .42s var(--ease-out) both; }
+    @keyframes panelReveal {
+      from { opacity:0; transform:translateY(-8px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+
+    /* Workflow Card */
+    .workflow-card {
+      position:relative; overflow:hidden; margin:0;
+      padding:clamp(28px,4vw,54px) max(1px,4vw);
+      color:var(--ink); background:#ececef;
+      border-bottom:1px solid var(--line); isolation:isolate;
+    }
+    .workflow-card::before {
+      content:""; position:absolute; z-index:-1; width:min(58vw,780px); aspect-ratio:1;
+      right:-16%; top:-61%; border-radius:50%;
+      background:radial-gradient(circle,rgba(157,112,255,.22),rgba(39,87,255,.08) 38%,transparent 70%);
+      filter:blur(6px); pointer-events:none;
+    }
+    .workflow-eyebrow {
+      display:flex; align-items:center; flex-wrap:wrap; gap:9px;
+      margin:0 0 26px; color:var(--muted); font-size:10px; font-weight:600;
+      letter-spacing:.1em; text-transform:uppercase;
+    }
     .workflow-eyebrow::before { content:""; width:19px; height:1px; background:currentColor; }
-    .workflow-motion { display:inline-flex; align-items:center; gap:7px; margin-left:11px; color:rgba(29,29,31,.48); font-size:9px; font-weight:600; letter-spacing:.08em; vertical-align:middle; }
-    .workflow-motion i { width:6px; height:6px; border-radius:50%; background:#b9a1ff; box-shadow:0 0 0 0 rgba(185,161,255,.58); animation:workflowSignal 2s ease-out infinite; }
-    .workflow-main { display:grid; grid-template-columns:minmax(0,1.12fr) minmax(250px,.88fr); gap:clamp(32px,7vw,100px); align-items:end; }
-    .workflow-title { max-width:670px; margin:0; font-size:clamp(31px,4.4vw,66px); font-weight:560; letter-spacing:.045em; line-height:.98; }
-    .workflow-copy { max-width:355px; margin:0; color:var(--muted); font-size:13px; line-height:1.65; }
-    .workflow-steps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:clamp(47px,7vw,88px); }
-    .workflow-step { min-height:116px; padding-top:13px; border-top:1px solid rgba(29,29,31,.22); opacity:.42; animation:workflowStep 8s cubic-bezier(.3,.7,.3,1) infinite both; }
-    .workflow-step:nth-child(1) { animation-delay:0s; }
-    .workflow-step:nth-child(2) { animation-delay:2s; }
-    .workflow-step:nth-child(3) { animation-delay:4s; }
-    .workflow-step:nth-child(4) { animation-delay:6s; }
-    .workflow-step b { display:block; margin-bottom:20px; color:var(--muted); font-size:10px; font-weight:600; letter-spacing:.08em; }
-    .workflow-step span { display:block; max-width:132px; font-size:15px; font-weight:560; letter-spacing:-.035em; line-height:1.05; }
-    .workflow-foot { display:flex; justify-content:space-between; gap:18px; margin:33px 0 0; padding-top:14px; border-top:1px solid rgba(29,29,31,.14); color:var(--muted); font-size:11px; line-height:1.45; }
-    .workflow-foot strong { color:var(--ink); font-weight:560; letter-spacing:.01em; }
-    @keyframes workflowStep { 0% { opacity:.42; transform:translateY(0); border-color:rgba(29,29,31,.22); } 2%,24% { opacity:1; transform:translateY(-7px); border-color:#927df1; text-shadow:0 0 22px rgba(146,125,241,.18); } 28%,100% { opacity:.42; transform:translateY(0); border-color:rgba(29,29,31,.22); text-shadow:none; } }
-    @keyframes workflowSignal { 0% { box-shadow:0 0 0 0 rgba(185,161,255,.55); } 72%,100% { box-shadow:0 0 0 8px rgba(185,161,255,0); } }
-    .work { position:relative; display:block; break-inside:avoid; aspect-ratio:3 / 4; margin:0 0 12px; overflow:hidden; cursor:zoom-in; background:#e8e8ed; border-radius:4px; isolation:isolate; }
-    .work img { display:block; width:100%; height:100%; object-fit:cover; transition:transform .6s cubic-bezier(.2,.7,.2,1), filter .3s; }
-    .work::after { content:""; position:absolute; inset:0; opacity:0; background:linear-gradient(180deg,transparent 52%,rgba(0,0,0,.54)); transition:opacity .25s; pointer-events:none; }
-    .work .caption { position:absolute; left:15px; right:15px; bottom:13px; z-index:1; color:white; opacity:0; transform:translateY(5px); transition:opacity .25s,transform .25s; font-size:12px; letter-spacing:.01em; pointer-events:none; }
-    .work .caption span { display:block; margin-top:3px; opacity:.72; font-size:10px; }
-    .work:hover img { transform:scale(1.035); filter:saturate(1.04); }
-    .work:hover::after,.work:hover .caption { opacity:1; }
-    .work:hover .caption { transform:translateY(0); }
-    .work[hidden] { display:none; }
+    .workflow-motion {
+      display:inline-flex; align-items:center; gap:7px; margin-left:6px;
+      color:rgba(29,29,31,.58); font-size:9px; font-weight:600; letter-spacing:.08em;
+    }
+    .workflow-motion i {
+      width:6px; height:6px; border-radius:50%; background:var(--accent);
+      box-shadow:0 0 0 0 rgba(124,99,230,.55);
+      animation:workflowSignal 2s ease-out infinite;
+    }
+    .workflow-card.is-paused .workflow-motion i { animation-play-state:paused; opacity:.5; }
+    @keyframes workflowSignal {
+      0% { box-shadow:0 0 0 0 rgba(124,99,230,.52); }
+      72%,100% { box-shadow:0 0 0 8px rgba(124,99,230,0); }
+    }
+    .workflow-main {
+      display:grid; grid-template-columns:minmax(0,1.12fr) minmax(250px,.88fr);
+      gap:clamp(28px,6vw,90px); align-items:end;
+    }
+    .workflow-title {
+      max-width:670px;
+      margin:0;
+      font-size:clamp(26px,3.3vw,50px);
+      font-weight:560;
+      letter-spacing:.01em;
+      line-height:1.12;
+      text-wrap:balance;
+    }
+    .workflow-copy { max-width:365px; margin:0; color:var(--muted); font-size:13px; line-height:1.68; }
+    .workflow-steps {
+      display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px;
+      margin-top:clamp(38px,6vw,72px);
+    }
+    .workflow-step {
+      position:relative;
+      display:flex;
+      flex-direction:column;
+      align-items:flex-start;
+      justify-content:flex-start;
+      min-height:108px;
+      padding:14px 8px 12px 0;
+      border:0;
+      border-top:2px solid rgba(29,29,31,.16);
+      background:transparent;
+      text-align:left;
+      cursor:pointer;
+      opacity:.64;
+      transition:opacity .28s var(--ease-std), transform .28s var(--ease-out), border-color .28s;
+    }
+    .workflow-step::after {
+      content:""; position:absolute; left:0; top:-2px; height:2px; width:100%;
+      background:var(--accent); transform-origin:left center; transform:scaleX(0);
+      transition:transform .35s var(--ease-out);
+    }
+    .workflow-step:hover { opacity:.92; transform:translateY(-2px); }
+    .workflow-step.is-active { opacity:1; transform:translateY(-4px); }
+    .workflow-step.is-active::after { transform:scaleX(1); }
+    .workflow-step b { display:block; margin-bottom:16px; color:var(--muted); font-size:10px; font-weight:600; letter-spacing:.08em; transition:color .25s; }
+    .workflow-step.is-active b { color:var(--accent); }
+    .workflow-step span { display:block; max-width:160px; font-size:15px; font-weight:560; letter-spacing:-.025em; line-height:1.18; }
+    .workflow-detail {
+      margin:18px 0 0; min-height:22px; color:var(--ink); font-size:13px; line-height:1.55;
+      opacity:.82; transition:opacity .2s;
+    }
+    .workflow-detail.is-switching { opacity:0; }
+    .workflow-foot {
+      display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px 18px;
+      margin:24px 0 0; padding-top:14px;
+      border-top:1px solid rgba(29,29,31,.14); color:var(--muted); font-size:11.5px; line-height:1.45;
+    }
+    .workflow-foot strong { color:var(--ink); font-weight:600; letter-spacing:.01em; }
+
+    /* Gallery Grid */
+    .category-gallery { padding:34px max(1px,4vw) 52px; }
+    .gallery-grid {
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:14px;
+    }
+    .category-gallery[data-gallery="past"] .gallery-grid {
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:18px;
+    }
+    .work {
+      position:relative; display:block; aspect-ratio:3 / 4; margin:0;
+      overflow:hidden; cursor:zoom-in; background:#e8e8ed;
+      border-radius:6px; isolation:isolate;
+      transition:transform .28s var(--ease-out), box-shadow .28s var(--ease-std);
+    }
+    .work.is-entering {
+      animation:cardIn .52s var(--ease-out) both;
+      animation-delay:var(--stagger, 0ms);
+    }
+    @keyframes cardIn {
+      from { opacity:0; transform:translateY(16px) scale(.985); }
+      to { opacity:1; transform:translateY(0) scale(1); }
+    }
+    .work::before {
+      content:""; position:absolute; inset:0; z-index:0;
+      background:linear-gradient(100deg, #e8e8ed 30%, #f3f3f6 50%, #e8e8ed 70%);
+      background-size:220% 100%;
+      animation:shimmer 1.4s ease-in-out infinite;
+    }
+    .work.is-loaded::before { display:none; }
+    @keyframes shimmer {
+      0% { background-position:120% 0; }
+      100% { background-position:-100% 0; }
+    }
+    .work img {
+      position:relative; z-index:1; display:block; width:100%; height:100%;
+      object-fit:cover; opacity:0;
+      transition:transform .58s var(--ease-out), filter .3s, opacity .38s var(--ease-std);
+    }
+    .work.is-loaded img { opacity:1; }
+    .work.is-long { aspect-ratio:4 / 5; background:#f2f2f4; }
+    .work.is-long img { object-position:top center; }
+    .work-badge {
+      position:absolute; top:12px; right:12px; z-index:3;
+      padding:4px 9px; border-radius:999px;
+      background:rgba(20,20,22,.72); backdrop-filter:blur(8px);
+      color:#fff; font-size:10px; font-weight:550; letter-spacing:.03em;
+      pointer-events:none;
+    }
+    .work::after {
+      content:""; position:absolute; inset:0; z-index:2; opacity:0;
+      background:linear-gradient(180deg,transparent 50%,rgba(0,0,0,.62));
+      transition:opacity .26s var(--ease-std); pointer-events:none;
+    }
+    .work .caption {
+      position:absolute; left:15px; right:15px; bottom:13px; z-index:3;
+      color:#fff; opacity:0; transform:translateY(6px);
+      transition:opacity .26s var(--ease-std), transform .28s var(--ease-out);
+      font-size:13px; font-weight:500; letter-spacing:.01em; pointer-events:none;
+    }
+    .work .caption span { display:block; margin-top:3px; opacity:.78; font-size:10.5px; font-weight:400; }
+    .work:hover { box-shadow:0 12px 32px rgba(0,0,0,.1); }
+    .work:active { transform:scale(.988); }
+    .work:hover img { transform:scale(1.038); filter:saturate(1.04); }
+    .work:hover::after,.work:hover .caption,.work:focus-visible::after,.work:focus-visible .caption { opacity:1; }
+    .work:hover .caption,.work:focus-visible .caption { transform:translateY(0); }
+
+    /* Mobile Header */
     .mobile-head { display:none; }
-    .lightbox { position:fixed; z-index:100; inset:0; display:none; align-items:center; justify-content:center; padding:30px; background:rgba(16,16,18,.9); backdrop-filter:blur(16px); }
-    .lightbox.open { display:flex; }
-    .lightbox.zoomed { display:block; overflow:auto; padding:82px 30px 36px; text-align:center; }
-    .lightbox img { max-width:min(1100px,90vw); max-height:85vh; object-fit:contain; box-shadow:0 25px 80px rgba(0,0,0,.4); cursor:zoom-in; }
-    .lightbox.zoomed img { display:block; max-width:none; max-height:none; margin:0 auto; cursor:zoom-out; }
-    .close { position:fixed; z-index:2; right:21px; top:18px; width:44px; height:44px; border:0; border-radius:50%; color:#fff; background:rgba(255,255,255,.14); font-size:25px; line-height:1; cursor:pointer; }
-    .close:hover { background:rgba(255,255,255,.25); }
-    .lightbox-controls { position:fixed; z-index:2; right:76px; top:18px; display:flex; align-items:center; gap:6px; }
-    .lightbox-controls button { width:42px; height:42px; border:0; border-radius:50%; color:#fff; background:rgba(255,255,255,.14); font-size:21px; line-height:1; cursor:pointer; }
-    .lightbox-controls button:hover { background:rgba(255,255,255,.25); }
-    .lightbox-controls .zoom-reset { width:auto; min-width:54px; padding:0 10px; border-radius:21px; font-size:11px; font-weight:600; }
-    .lightbox p { position:absolute; left:30px; bottom:18px; margin:0; color:#fff; font-size:12px; }
-    @media (max-width:780px) { .sidebar { display:none; } main { margin:0; padding:16px 14px 30px; } .mobile-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; } .mobile-head .mark small { display:none; } .menu { width:42px; height:42px; border:1px solid var(--line); background:rgba(255,255,255,.75); border-radius:50%; color:var(--ink); font-size:19px; cursor:pointer; } .sidebar.open { display:flex; width:min(288px,86vw); box-shadow:20px 0 55px rgba(0,0,0,.12); } .topbar { margin-bottom:56px; } .hero-panel { min-height:calc(100svh - 74px); padding:24px 20px; border-radius:4px; } .hero-panel h1 { font-size:clamp(55px,16vw,84px); } .hero-description { margin-top:23px; max-width:290px; font-size:13px; } .hero-scroll { right:19px; bottom:22px; } .profile { padding:95px 0; } .profile-grid { grid-template-columns:1fr; gap:24px; } .profile-intro { margin:30px 0 50px; font-size:18px; } .disciplines { grid-template-columns:1fr; } .discipline,.discipline:nth-child(n) { min-height:0; padding:19px 0; border-right:0; } .projects { margin:0 -14px; } .projects-head { display:block; padding:0 14px 29px; } .projects-head p { margin-top:22px; } .project { grid-template-columns:35px minmax(0,1fr) 86px; min-height:134px; gap:8px; padding:8px 14px; } .project-type { display:none; } .project-name { font-size:25px; line-height:.95; } .project-name small { width:100%; font-size:10px; } .project-thumb { min-height:116px; } .gallery-section { padding:85px 0 0; } .category-gallery { padding:30px 14px 38px; } .gallery-section .topbar { padding:0; margin-bottom:30px; } .intro { margin-bottom:53px; } h1 { font-size:clamp(45px,14.3vw,70px); } .intro p { font-size:14px; } .gallery { columns:2 148px; column-gap:7px; } .workflow-card { margin-bottom:20px; padding:25px 18px; border-radius:4px; } .project-workflow { margin:0; border-radius:0; } .workflow-main { grid-template-columns:1fr; gap:21px; } .workflow-copy { font-size:12px; } .workflow-steps { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 12px; } .workflow-step { min-height:82px; } .workflow-step b { margin-bottom:13px; } .workflow-step span { font-size:14px; } .workflow-foot { display:block; margin-top:22px; } .workflow-foot span { display:block; margin-top:5px; } .work { margin-bottom:7px; border-radius:3px; } .lightbox { padding:14px; } .lightbox.zoomed { padding:76px 14px 24px; } .lightbox-controls { right:68px; top:14px; gap:4px; } .lightbox-controls button { width:38px; height:38px; } .lightbox p { left:15px; } }
-    @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { transition-duration:.01ms !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; } }
+
+    /* Lightbox */
+    .lightbox {
+      position:fixed; z-index:100; inset:0;
+      display:flex; align-items:center; justify-content:center;
+      background:rgba(14,14,16,.92);
+      backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+      opacity:0; visibility:hidden; pointer-events:none;
+      transition:opacity .28s var(--ease-out), visibility .28s;
+    }
+    .lightbox.open { opacity:1; visibility:visible; pointer-events:auto; }
+    .lightbox-topbar {
+      position:fixed; z-index:10; top:0; left:0; right:0;
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      padding:14px 20px;
+      background:linear-gradient(180deg, rgba(14,14,16,.84) 0%, rgba(14,14,16,.48) 70%, transparent 100%);
+      pointer-events:none;
+    }
+    .lightbox-topbar > * { pointer-events:auto; }
+    .lightbox-meta {
+      display:inline-flex; align-items:center; gap:10px;
+      padding:6px 13px; border-radius:999px;
+      background:rgba(20,20,22,.72); backdrop-filter:blur(10px);
+      border:1px solid rgba(255,255,255,.12);
+      color:#fff; font-size:12px; line-height:1.2;
+      max-width:52vw; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+    }
+    .lightbox-counter { color:rgba(255,255,255,.68); font-variant-numeric:tabular-nums; font-size:11px; flex-shrink:0; }
+    .lightbox-actions { display:flex; align-items:center; gap:6px; }
+    .lb-btn {
+      height:38px; min-width:38px; padding:0 10px;
+      border:1px solid rgba(255,255,255,.14); border-radius:999px;
+      background:rgba(20,20,22,.72); backdrop-filter:blur(10px);
+      color:#fff; font-size:15px; line-height:1; cursor:pointer;
+      display:inline-flex; align-items:center; justify-content:center;
+      transition:background .18s, transform .15s, border-color .18s, opacity .18s;
+    }
+    .lb-btn:hover:not(:disabled) { background:rgba(48,48,52,.92); border-color:rgba(255,255,255,.28); }
+    .lb-btn:active:not(:disabled) { transform:scale(.94); }
+    .lb-btn:disabled { opacity:.36; cursor:not-allowed; }
+    .lb-btn.zoom-reset { min-width:54px; font-size:11px; font-weight:600; font-variant-numeric:tabular-nums; }
+    .lb-btn.long-toggle { font-size:11px; padding:0 12px; display:none; }
+    .lightbox.is-long-image .lb-btn.long-toggle { display:inline-flex; }
+    .lb-btn.close { width:38px; padding:0; font-size:21px; margin-left:4px; }
+
+    .lightbox-nav {
+      position:fixed; z-index:9; top:50%; transform:translateY(-50%);
+      width:44px; height:44px; border-radius:50%;
+      border:1px solid rgba(255,255,255,.16);
+      background:rgba(20,20,22,.68); backdrop-filter:blur(10px);
+      color:#fff; font-size:22px; line-height:1; cursor:pointer;
+      display:grid; place-items:center;
+      transition:background .2s, transform .2s var(--ease-out), opacity .2s;
+    }
+    .lightbox-nav:hover:not(:disabled) { background:rgba(48,48,52,.94); transform:translateY(-50%) scale(1.06); }
+    .lightbox-nav:disabled { opacity:.25; cursor:not-allowed; }
+    .lightbox-prev { left:18px; }
+    .lightbox-next { right:18px; }
+
+    .lightbox-stage {
+      width:100%; height:100%;
+      display:flex; align-items:center; justify-content:center;
+      padding:68px 72px 46px;
+      overflow:hidden;
+      position:relative;
+    }
+    .lightbox.scrollable .lightbox-stage {
+      display:block;
+      overflow:auto;
+      padding:72px 24px 64px;
+      text-align:center;
+      -webkit-overflow-scrolling:touch;
+    }
+    .lightbox-stage img {
+      display:block; max-width:min(1140px,100%); max-height:100%;
+      width:auto; height:auto; margin:0 auto;
+      object-fit:contain; border-radius:3px;
+      box-shadow:0 24px 80px rgba(0,0,0,.48);
+      cursor:zoom-in;
+      opacity:0; transform:scale(.965);
+      transition:opacity .26s var(--ease-out), transform .3s var(--ease-out);
+      user-select:none; -webkit-user-drag:none;
+    }
+    .lightbox-stage img.is-ready { opacity:1; transform:scale(1); }
+    .lightbox.scrollable .lightbox-stage img {
+      max-width:none; max-height:none; margin:0 auto;
+      cursor:grab;
+    }
+    .lightbox.scrollable.is-dragging .lightbox-stage img { cursor:grabbing; }
+    .lightbox.long-fit .lightbox-stage img { cursor:zoom-out; }
+    .lightbox-spinner {
+      position:absolute; width:28px; height:28px; border-radius:50%;
+      border:2px solid rgba(255,255,255,.18); border-top-color:#fff;
+      animation:spin .7s linear infinite; pointer-events:none;
+      opacity:0; transition:opacity .18s;
+    }
+    .lightbox-spinner.active { opacity:1; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    .lightbox-hint {
+      position:fixed; z-index:9; left:50%; bottom:16px; transform:translateX(-50%);
+      padding:5px 12px; border-radius:999px;
+      background:rgba(20,20,22,.64); backdrop-filter:blur(8px);
+      color:rgba(255,255,255,.78); font-size:11px; white-space:nowrap;
+      pointer-events:none; transition:opacity .3s;
+    }
+
+    /* Responsive */
+    @media (max-aspect-ratio: 4/3) {
+      .cover-hero .hero-image { object-fit:contain; object-position:center; }
+    }
+    @media (max-width:960px) {
+      .project { grid-template-columns:44px minmax(160px,1fr) 96px 148px; gap:14px; }
+    }
+    @media (max-width:780px) {
+      .sidebar {
+        display:flex; width:min(288px,84vw);
+        transform:translateX(-105%);
+        box-shadow:none;
+        transition:transform .34s var(--ease-out), box-shadow .34s;
+      }
+      .sidebar.open { transform:translateX(0); box-shadow:20px 0 60px rgba(0,0,0,.18); }
+      main { margin:0; padding:14px 14px 40px; overflow-x:clip; }
+      .mobile-head {
+        position:sticky; top:0; z-index:20;
+        display:flex; align-items:center; justify-content:space-between;
+        margin:-14px -14px 14px; padding:12px 14px;
+        background:rgba(245,245,247,.84); backdrop-filter:blur(16px);
+        border-bottom:1px solid rgba(0,0,0,.06);
+      }
+      .mobile-head .mark small { display:none; }
+      .menu {
+        width:40px; height:40px; border:1px solid var(--line);
+        background:rgba(255,255,255,.85); border-radius:50%;
+        color:var(--ink); font-size:20px; line-height:1; cursor:pointer;
+        display:grid; place-items:center;
+        transition:transform .2s var(--ease-out), background .2s;
+      }
+      .menu:active { transform:scale(.92); }
+      .hero-panel { min-height:clamp(320px,46svh,460px); border-radius:6px; }
+      .cover-hero { display:flex; align-items:flex-end; justify-content:center; padding:0; background:#fff; }
+      .cover-hero .hero-image {
+        position:relative; inset:auto; z-index:0;
+        flex:0 0 auto;
+        width:clamp(100%,168%,960px);
+        height:auto;
+        max-width:none;
+        object-fit:initial;
+      }
+      .hero-scroll { z-index:2; right:16px; bottom:16px; width:40px; height:40px; font-size:17px; }
+      .profile { padding:72px 0; }
+      .profile-grid { grid-template-columns:1fr; gap:20px; }
+      .profile-intro { margin:26px 0 42px; font-size:18px; }
+      .disciplines { grid-template-columns:1fr; }
+      .discipline,.discipline:nth-child(n) { min-height:0; padding:18px 0; border-right:0; }
+      .projects { margin:0 -14px; }
+      .projects-head { display:block; padding:0 14px 24px; }
+      .projects-head p { margin-top:16px; }
+      .project {
+        grid-template-columns:30px minmax(0,1fr) auto 92px;
+        min-height:112px; gap:10px; padding:12px 14px;
+      }
+      .project-type { display:none; }
+      .project-name { font-size:23px; line-height:1.05; }
+      .project-name small { width:100%; font-size:10.5px; }
+      .project-toggle { width:24px; height:24px; font-size:14px; }
+      .project-thumb-wrap { aspect-ratio:4 / 3; }
+      .workflow-card { padding:26px 14px; }
+      .workflow-main { grid-template-columns:1fr; gap:18px; }
+      .workflow-copy { font-size:12.5px; }
+      .workflow-steps { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 12px; }
+      .workflow-step { min-height:84px; }
+      .workflow-step b { margin-bottom:10px; }
+      .workflow-step span { font-size:14px; }
+      .workflow-foot { display:block; margin-top:20px; }
+      .workflow-foot span { display:block; margin-top:4px; }
+      .category-gallery { padding:24px 14px 34px; }
+      .gallery-grid,.category-gallery[data-gallery="past"] .gallery-grid {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:8px;
+      }
+      .work { border-radius:4px; }
+      .lightbox-topbar { padding:10px 12px; }
+      .lightbox-meta { max-width:44vw; font-size:11px; padding:5px 10px; }
+      .lb-btn { height:34px; min-width:34px; font-size:13px; padding:0 8px; }
+      .lb-btn.zoom-reset { min-width:46px; }
+      .lb-btn.close { width:34px; font-size:19px; }
+      .lb-btn.long-toggle { display:none !important; }
+      .lightbox-nav { width:36px; height:36px; font-size:18px; }
+      .lightbox-prev { left:8px; }
+      .lightbox-next { right:8px; }
+      .lightbox-stage { padding:58px 12px 44px; }
+      .lightbox.scrollable .lightbox-stage { padding:60px 8px 54px; }
+      .lightbox-hint { font-size:10px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      html { scroll-behavior:auto; }
+      *,*::before,*::after {
+        transition-duration:.01ms !important;
+        animation-duration:.01ms !important;
+        animation-iteration-count:1 !important;
+      }
+    }
   </style>
 </head>
 <body>
+  <div class="scroll-progress" aria-hidden="true"><span id="scrollProgressBar"></span></div>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
   <aside class="sidebar" id="sidebar" aria-label="网站导航">
     <a class="mark" href="#top">ZHANG<small>Visual Portfolio · 2026</small></a>
     <nav class="nav" aria-label="页面导航">
-      <a class="active" href="#index">INDEX</a>
-      <a href="#profile">PROFILE</a>
-      <a href="#works">WORKS</a>
+      <a class="active" href="#index" data-section="index">INDEX</a>
+      <a href="#profile" data-section="profile">PROFILE</a>
+      <a href="#works" data-section="works">WORKS</a>
       <span class="nav-label">Filter works</span>
-      <button type="button" data-filter="aigc" data-target="#aigc-workflow">AIGC</button>
-      <button type="button" data-filter="youngkit" data-target="#youngkit-gallery">运营视觉</button>
-      <button type="button" data-filter="past" data-target="#past-gallery">过往作品</button>
+      <button type="button" data-filter="aigc" data-target="#aigc-panel" aria-expanded="false"><span>AIGC</span><i class="nav-dot" aria-hidden="true"></i></button>
+      <button type="button" data-filter="youngkit" data-target="#youngkit-panel" aria-expanded="false"><span>运营视觉</span><i class="nav-dot" aria-hidden="true"></i></button>
+      <button type="button" data-filter="past" data-target="#past-panel" aria-expanded="false"><span>过往作品</span><i class="nav-dot" aria-hidden="true"></i></button>
     </nav>
     <p class="sidebar-foot">基于灵感而作，保持原创表达。<br><a href="mailto:hello@example.com">hello@example.com</a></p>
   </aside>
+
   <main id="top">
-    <header class="mobile-head"><a class="mark" href="#top">ZHANG<small>Visual Portfolio</small></a><button class="menu" type="button" aria-label="打开菜单" aria-expanded="false" onclick="toggleMenu()">≡</button></header>
+    <header class="mobile-head">
+      <a class="mark" href="#top">ZHANG<small>Visual Portfolio</small></a>
+      <button class="menu" id="menuBtn" type="button" aria-label="打开菜单" aria-expanded="false">≡</button>
+    </header>
+
     <section class="hero-panel cover-hero" id="index" aria-label="作品集首页">
-      <img class="hero-image" src="img/hero-portfolio-cover-v2.jpg" alt="2025–2026 年度作品集封面">
-      <div class="hero-copy"><p class="hero-kicker">Visual direction / 2026</p><h1>Zhang<span>Portfolio</span></h1><p class="hero-description">用图像、色彩与一点想象力，建立有温度的视觉叙事。</p></div>
+      <h1 class="sr-only">Zhang Portfolio 2025–2026 视觉作品集</h1>
+      <img class="hero-image" id="heroImage" src="img/hero-portfolio-cover-v2.jpg" alt="2025–2026 年度部分工作作品集封面" decoding="async">
       <a class="hero-scroll" href="#profile" aria-label="浏览个人简介">↓</a>
     </section>
+
     <section class="profile" id="profile" aria-label="个人简介">
-      <div class="profile-grid"><span class="section-index">01 / Profile</span><div><h2 class="profile-title">让画面先说话，<br>再留下余韵。</h2><p class="profile-intro">我将 AI 创作、传统平面设计与品牌感知融合为可被记住的视觉体验。</p><p class="profile-note">从一张产品海报到一组完整的品牌叙事，作品关注的不止于“好看”，也在乎色彩、构图与情绪如何共同抵达观者。</p><div class="disciplines"><article class="discipline"><h3>AI Visual</h3><p>以 AI 生成与精修，探索具有记忆点的创意图像。</p></article><article class="discipline"><h3>Art Direction</h3><p>为每个系列建立统一的视觉语气与观看节奏。</p></article><article class="discipline"><h3>Graphic Design</h3><p>用字体、色彩和版式把抽象概念变得清晰可感。</p></article><article class="discipline"><h3>Brand Stories</h3><p>让单张图像成为品牌故事中自然的一部分。</p></article></div></div></div>
-    </section>
-    <section class="projects" id="works" aria-label="精选项目">
-      <div class="projects-head"><div><span class="section-index">02 / Selected works</span><h2>Selected<br>works</h2></div><p>以 AIGC、运营视觉与过往作品三个方向，呈现近期创作与少量代表性档案。</p></div>
-      <div class="project-list">
-        <a class="project" href="#aigc-workflow" data-project-filter="aigc"><span class="project-number">01</span><h3 class="project-name">AIGC <small>Product image workflow system</small></h3><img class="project-thumb" src="img/aigc精选/精选/樱花粉-22.jpg" alt="AIGC 视觉作品缩略图"><span class="project-type">AIGC</span></a>
-        <article class="workflow-card project-workflow" id="aigc-workflow" data-workflow="aigc" aria-label="AIGC 产品视觉工作流" hidden>
-          <p class="workflow-eyebrow">AIGC / Product visual workflow <span class="workflow-motion"><i></i>08s LOOP</span></p>
-          <div class="workflow-main"><h3 class="workflow-title">从产品实拍，<br>到可批量交付的<br>内容生产。</h3><p class="workflow-copy">以产品实拍为起点，先完成 AI 渲染，再针对材质、结构、光影与品牌语气进行细节修正，最后稳定产出运营图与模特图。</p></div>
-          <div class="workflow-steps"><div class="workflow-step"><b>01</b><span>产品实拍</span></div><div class="workflow-step"><b>02</b><span>AI 出渲染图</span></div><div class="workflow-step"><b>03</b><span>细节修正</span></div><div class="workflow-step"><b>04</b><span>运营图 ＋ 模特图</span></div></div>
-          <p class="workflow-foot"><strong>Codex × ComfyUI</strong><span>对应品类本地工作流从零搭建 · 热门线上工作流复现与适配</span></p>
-        </article>
-        <section class="gallery-section category-gallery" id="aigc-gallery" data-gallery="aigc" aria-label="AIGC 作品" hidden><div class="topbar"><p class="eyebrow">03 / AIGC works</p><span class="count">28 selected works</span></div><section class="gallery" aria-label="AIGC 作品画廊"></section></section>
-        <a class="project" href="#youngkit-gallery" data-project-filter="youngkit"><span class="project-number">02</span><h3 class="project-name">运营视觉 <small>Campaign visual system</small></h3><img class="project-thumb" src="img/运营视觉精选/踏春.jpg" alt="运营视觉作品缩略图"><span class="project-type">CAMPAIGN</span></a>
-        <section class="gallery-section category-gallery" id="youngkit-gallery" data-gallery="youngkit" aria-label="运营视觉作品" hidden><div class="topbar"><p class="eyebrow">03 / Campaign visuals</p><span class="count">21 selected works</span></div><section class="gallery" aria-label="运营视觉作品画廊"></section></section>
-        <a class="project" href="#past-gallery" data-project-filter="past"><span class="project-number">03</span><h3 class="project-name">过往作品 <small>Selected archive · 2024</small></h3><img class="project-thumb" src="img/2024作品集/logo/封面/素材艺展-(24).jpg" alt="ELEVEN ULTRA 品牌空间设计缩略图"><span class="project-type">ARCHIVE</span></a>
-        <section class="gallery-section category-gallery" id="past-gallery" data-gallery="past" aria-label="过往作品" hidden><div class="topbar"><p class="eyebrow">03 / Selected archive</p><span class="count">2 selected works</span></div><section class="gallery" aria-label="过往作品画廊"></section></section>
+      <div class="profile-grid">
+        <span class="section-index" data-reveal>01 / Profile</span>
+        <div>
+          <h2 class="profile-title" data-reveal style="--rd:60ms">让画面先说话，<br>再留下余韵。</h2>
+          <p class="profile-intro" data-reveal style="--rd:120ms">我将 AI 创作、传统平面设计与品牌感知融合为可被记住的视觉体验。</p>
+          <p class="profile-note" data-reveal style="--rd:170ms">从一张产品海报到一组完整的品牌叙事，作品关注的不止于“好看”，也在乎色彩、构图与情绪如何共同抵达观者。</p>
+          <div class="disciplines">
+            <article class="discipline" data-reveal style="--rd:60ms"><h3>AI Visual</h3><p>以 AI 生成与精修，探索具有记忆点的创意图像。</p></article>
+            <article class="discipline" data-reveal style="--rd:120ms"><h3>Art Direction</h3><p>为每个系列建立统一的视觉语气与观看节奏。</p></article>
+            <article class="discipline" data-reveal style="--rd:180ms"><h3>Graphic Design</h3><p>用字体、色彩和版式把抽象概念变得清晰可感。</p></article>
+            <article class="discipline" data-reveal style="--rd:240ms"><h3>Brand Stories</h3><p>让单张图像成为品牌故事中自然的一部分。</p></article>
+          </div>
+        </div>
       </div>
     </section>
-    <section id="gallery-source" hidden><section class="gallery" aria-label="作品画廊">
-      <a class="work" data-type="aigc" href="img/aigc精选/场景精选/4.jpg" aria-label="查看场景精选 04 全图"><img src="img/aigc精选/场景精选/4.jpg" alt="AIGC 产品场景精选 04" loading="lazy"><span class="caption">Scene study 04<span>AIGC · 产品场景</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/场景精选/5.jpg" aria-label="查看场景精选 05 全图"><img src="img/aigc精选/场景精选/5.jpg" alt="AIGC 产品场景精选 05" loading="lazy"><span class="caption">Scene study 05<span>AIGC · 产品场景</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/场景精选/爱是答案-3.jpg" aria-label="查看爱是答案产品场景全图"><img src="img/aigc精选/场景精选/爱是答案-3.jpg" alt="爱是答案 AIGC 产品场景" loading="lazy"><span class="caption">爱是答案<span>AIGC · 产品场景</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/场景精选/爱意涟漪.jpg" aria-label="查看爱意涟漪产品场景全图"><img src="img/aigc精选/场景精选/爱意涟漪.jpg" alt="爱意涟漪 AIGC 产品场景" loading="lazy"><span class="caption">爱意涟漪<span>AIGC · 产品场景</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/场景精选/分类购物2.jpg" aria-label="查看分类购物产品场景全图"><img src="img/aigc精选/场景精选/分类购物2.jpg" alt="分类购物 AIGC 产品场景" loading="lazy"><span class="caption">分类购物<span>AIGC · 产品场景</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/场景精选/天使来电-1.jpg" aria-label="查看天使来电产品场景全图"><img src="img/aigc精选/场景精选/天使来电-1.jpg" alt="天使来电 AIGC 产品场景" loading="lazy"><span class="caption">天使来电<span>AIGC · 产品场景</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/场景精选/无忧海岸-2.jpg" aria-label="查看无忧海岸产品场景全图"><img src="img/aigc精选/场景精选/无忧海岸-2.jpg" alt="无忧海岸 AIGC 产品场景" loading="lazy"><span class="caption">无忧海岸<span>AIGC · 产品场景</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/场景精选/沿途有花.jpg" aria-label="查看沿途有花产品场景全图"><img src="img/aigc精选/场景精选/沿途有花.jpg" alt="沿途有花 AIGC 产品场景" loading="lazy"><span class="caption">沿途有花<span>AIGC · 产品场景</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/精选/1.jpg" aria-label="查看模特精选 01 全图"><img src="img/aigc精选/精选/1.jpg" alt="AIGC 模特融合精选 01" loading="lazy"><span class="caption">Model study 01<span>AIGC · 模特融合</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/精选/2.jpg" aria-label="查看模特精选 02 全图"><img src="img/aigc精选/精选/2.jpg" alt="AIGC 模特融合精选 02" loading="lazy"><span class="caption">Model study 02<span>AIGC · 模特融合</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/精选/4.jpg" aria-label="查看模特精选 04 全图"><img src="img/aigc精选/精选/4.jpg" alt="AIGC 模特融合精选 04" loading="lazy"><span class="caption">Model study 04<span>AIGC · 模特融合</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/精选/5.jpg" aria-label="查看模特精选 05 全图"><img src="img/aigc精选/精选/5.jpg" alt="AIGC 模特融合精选 05" loading="lazy"><span class="caption">Model study 05<span>AIGC · 模特融合</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/精选/6.jpg" aria-label="查看模特精选 06 全图"><img src="img/aigc精选/精选/6.jpg" alt="AIGC 模特融合精选 06" loading="lazy"><span class="caption">Model study 06<span>AIGC · 模特融合</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/精选/7.jpg" aria-label="查看模特精选 07 全图"><img src="img/aigc精选/精选/7.jpg" alt="AIGC 模特融合精选 07" loading="lazy"><span class="caption">Model study 07<span>AIGC · 模特融合</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/精选/8.jpg" aria-label="查看模特精选 08 全图"><img src="img/aigc精选/精选/8.jpg" alt="AIGC 模特融合精选 08" loading="lazy"><span class="caption">Model study 08<span>AIGC · 模特融合</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/精选/爱是答案.jpg" aria-label="查看爱是答案模特融合全图"><img src="img/aigc精选/精选/爱是答案.jpg" alt="爱是答案 AIGC 模特融合" loading="lazy"><span class="caption">爱是答案<span>AIGC · 模特融合</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/精选/爱要大写-2.jpg" aria-label="查看爱要大写模特融合全图"><img src="img/aigc精选/精选/爱要大写-2.jpg" alt="爱要大写 AIGC 模特融合" loading="lazy"><span class="caption">爱要大写<span>AIGC · 模特融合</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/精选/爱意涟漪-3.jpg" aria-label="查看爱意涟漪模特融合全图"><img src="img/aigc精选/精选/爱意涟漪-3.jpg" alt="爱意涟漪 AIGC 模特融合" loading="lazy"><span class="caption">爱意涟漪<span>AIGC · 模特融合</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/精选/海风手记-2.jpg" aria-label="查看海风手记模特融合全图"><img src="img/aigc精选/精选/海风手记-2.jpg" alt="海风手记 AIGC 模特融合" loading="lazy"><span class="caption">海风手记 02<span>AIGC · 模特融合</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/精选/海风手记-3.jpg" aria-label="查看海风手记模特融合全图"><img src="img/aigc精选/精选/海风手记-3.jpg" alt="海风手记 AIGC 模特融合" loading="lazy"><span class="caption">海风手记 03<span>AIGC · 模特融合</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/精选/极光绿-2.jpg" aria-label="查看极光绿模特融合全图"><img src="img/aigc精选/精选/极光绿-2.jpg" alt="极光绿 AIGC 模特融合" loading="lazy"><span class="caption">极光绿<span>AIGC · 模特融合</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/精选/凯蒂弹钢琴-1.jpg" aria-label="查看凯蒂弹钢琴模特融合全图"><img src="img/aigc精选/精选/凯蒂弹钢琴-1.jpg" alt="凯蒂弹钢琴 AIGC 模特融合" loading="lazy"><span class="caption">凯蒂弹钢琴<span>AIGC · 模特融合</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/精选/凯蒂猫喝牛奶.jpg" aria-label="查看凯蒂猫喝牛奶模特融合全图"><img src="img/aigc精选/精选/凯蒂猫喝牛奶.jpg" alt="凯蒂猫喝牛奶 AIGC 模特融合" loading="lazy"><span class="caption">凯蒂猫喝牛奶<span>AIGC · 模特融合</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/精选/天使来电-3.jpg" aria-label="查看天使来电模特融合全图"><img src="img/aigc精选/精选/天使来电-3.jpg" alt="天使来电 AIGC 模特融合" loading="lazy"><span class="caption">天使来电<span>AIGC · 模特融合</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/精选/星暮紫透明.jpg" aria-label="查看星暮紫模特融合全图"><img src="img/aigc精选/精选/星暮紫透明.jpg" alt="星暮紫 AIGC 模特融合" loading="lazy"><span class="caption">星暮紫<span>AIGC · 模特融合</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/精选/沿途有花-1.jpg" aria-label="查看沿途有花模特融合全图"><img src="img/aigc精选/精选/沿途有花-1.jpg" alt="沿途有花 AIGC 模特融合" loading="lazy"><span class="caption">沿途有花<span>AIGC · 模特融合</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/精选/洋甘菊-1.jpg" aria-label="查看洋甘菊模特融合全图"><img src="img/aigc精选/精选/洋甘菊-1.jpg" alt="洋甘菊 AIGC 模特融合" loading="lazy"><span class="caption">洋甘菊<span>AIGC · 模特融合</span></span></a>
-      <a class="work" data-type="aigc" href="img/aigc精选/精选/樱花粉-22.jpg" aria-label="查看樱花粉模特融合全图"><img src="img/aigc精选/精选/樱花粉-22.jpg" alt="樱花粉 AIGC 模特融合" loading="lazy"><span class="caption">樱花粉<span>AIGC · 模特融合</span></span></a>
-      <a class="work" data-type="youngkit" href="img/运营视觉精选/2.jpg" aria-label="查看运营视觉 02 全图"><img src="img/运营视觉精选/2.jpg" alt="运营视觉精选 02" loading="eager"><span class="caption">Campaign study 02<span>运营视觉</span></span></a>
-      <a class="work" data-type="youngkit" href="img/运营视觉精选/3月新品特辑.jpg" aria-label="查看三月新品特辑全图"><img src="img/运营视觉精选/3月新品特辑.jpg" alt="三月新品特辑运营视觉" loading="eager"><span class="caption">3月新品特辑<span>运营视觉</span></span></a>
-      <a class="work" data-type="youngkit" href="img/运营视觉精选/9.jpg" aria-label="查看运营视觉 09 全图"><img src="img/运营视觉精选/9.jpg" alt="运营视觉精选 09" loading="lazy"><span class="caption">Campaign study 09<span>运营视觉</span></span></a>
-      <a class="work" data-type="youngkit" href="img/运营视觉精选/1231.jpg" aria-label="查看年末运营视觉全图"><img src="img/运营视觉精选/1231.jpg" alt="年末运营视觉" loading="lazy"><span class="caption">Year-end campaign<span>运营视觉</span></span></a>
-      <a class="work" data-type="youngkit" href="img/运营视觉精选/元旦.jpg" aria-label="查看元旦运营视觉全图"><img src="img/运营视觉精选/元旦.jpg" alt="元旦运营视觉" loading="lazy"><span class="caption">元旦<span>运营视觉</span></span></a>
-      <a class="work" data-type="youngkit" href="img/运营视觉精选/乐宠.jpg" aria-label="查看乐宠运营视觉全图"><img src="img/运营视觉精选/乐宠.jpg" alt="乐宠运营视觉" loading="lazy"><span class="caption">乐宠<span>运营视觉</span></span></a>
-      <a class="work" data-type="youngkit" href="img/运营视觉精选/新年合辑_画板 1 副本 2.jpg" aria-label="查看新年合辑全图"><img src="img/运营视觉精选/新年合辑_画板 1 副本 2.jpg" alt="新年合辑运营视觉" loading="lazy"><span class="caption">新年合辑<span>运营视觉</span></span></a>
-      <a class="work" data-type="youngkit" href="img/运营视觉精选/樱花粉电光绿.jpg" aria-label="查看樱花粉电光绿全图"><img src="img/运营视觉精选/樱花粉电光绿.jpg" alt="樱花粉电光绿运营视觉" loading="lazy"><span class="caption">樱花粉 / 电光绿<span>运营视觉</span></span></a>
-      <a class="work" data-type="youngkit" href="img/运营视觉精选/活动.jpg" aria-label="查看活动运营视觉全图"><img src="img/运营视觉精选/活动.jpg" alt="活动运营视觉" loading="lazy"><span class="caption">活动主视觉<span>运营视觉</span></span></a>
-      <a class="work" data-type="youngkit" href="img/运营视觉精选/画板 1.jpg" aria-label="查看运营视觉画板一全图"><img src="img/运营视觉精选/画板 1.jpg" alt="运营视觉画板一" loading="lazy"><span class="caption">Campaign study 01<span>运营视觉</span></span></a>
-      <a class="work" data-type="youngkit" href="img/运营视觉精选/画板 1 (1).jpg" aria-label="查看运营视觉画板一变体全图"><img src="img/运营视觉精选/画板 1 (1).jpg" alt="运营视觉画板一变体" loading="lazy"><span class="caption">Campaign study 01B<span>运营视觉</span></span></a>
-      <a class="work" data-type="youngkit" href="img/运营视觉精选/画板 1 拷贝.jpg" aria-label="查看运营视觉画板一拷贝全图"><img src="img/运营视觉精选/画板 1 拷贝.jpg" alt="运营视觉画板一拷贝" loading="lazy"><span class="caption">Campaign study 01C<span>运营视觉</span></span></a>
-      <a class="work" data-type="youngkit" href="img/运营视觉精选/番茄3.jpg" aria-label="查看番茄运营视觉全图"><img src="img/运营视觉精选/番茄3.jpg" alt="番茄运营视觉" loading="lazy"><span class="caption">番茄<span>运营视觉</span></span></a>
-      <a class="work" data-type="youngkit" href="img/运营视觉精选/童话.jpg" aria-label="查看童话运营视觉全图"><img src="img/运营视觉精选/童话.jpg" alt="童话运营视觉" loading="lazy"><span class="caption">童话<span>运营视觉</span></span></a>
-      <a class="work" data-type="youngkit" href="img/运营视觉精选/童话2.jpg" aria-label="查看童话系列全图"><img src="img/运营视觉精选/童话2.jpg" alt="童话系列运营视觉" loading="lazy"><span class="caption">童话系列<span>运营视觉</span></span></a>
-      <a class="work" data-type="youngkit" href="img/运营视觉精选/绿.jpg" aria-label="查看绿色运营视觉全图"><img src="img/运营视觉精选/绿.jpg" alt="绿色运营视觉" loading="lazy"><span class="caption">绿色系列<span>运营视觉</span></span></a>
-      <a class="work" data-type="youngkit" href="img/运营视觉精选/萌宠系列.jpg" aria-label="查看萌宠系列全图"><img src="img/运营视觉精选/萌宠系列.jpg" alt="萌宠系列运营视觉" loading="lazy"><span class="caption">萌宠系列<span>运营视觉</span></span></a>
-      <a class="work" data-type="youngkit" href="img/运营视觉精选/蜡笔小新.jpg" aria-label="查看蜡笔小新运营视觉全图"><img src="img/运营视觉精选/蜡笔小新.jpg" alt="蜡笔小新运营视觉" loading="lazy"><span class="caption">蜡笔小新<span>运营视觉</span></span></a>
-      <a class="work" data-type="youngkit" href="img/运营视觉精选/薄荷绿2.jpg" aria-label="查看薄荷绿运营视觉全图"><img src="img/运营视觉精选/薄荷绿2.jpg" alt="薄荷绿运营视觉" loading="lazy"><span class="caption">薄荷绿<span>运营视觉</span></span></a>
-      <a class="work" data-type="youngkit" href="img/运营视觉精选/踏春.jpg" aria-label="查看踏春运营视觉全图"><img src="img/运营视觉精选/踏春.jpg" alt="踏春运营视觉" loading="lazy"><span class="caption">踏春<span>运营视觉</span></span></a>
-      <a class="work" data-type="youngkit" href="img/运营视觉精选/音速黄薰衣紫   2.jpg" aria-label="查看音速黄薰衣紫运营视觉全图"><img src="img/运营视觉精选/音速黄薰衣紫   2.jpg" alt="音速黄薰衣紫运营视觉" loading="lazy"><span class="caption">音速黄 / 薰衣紫<span>运营视觉</span></span></a>
-      <a class="work" data-type="past" href="img/2024作品集/品牌/蛙.jpg" aria-label="查看蛙品牌项目全图"><img src="img/2024作品集/品牌/蛙.jpg" alt="蛙品牌项目" loading="eager"><span class="caption">蛙<span>品牌视觉</span></span></a>
-      <a class="work" data-type="past" href="img/2024作品集/品牌/十一.jpg" aria-label="查看十一品牌项目全图"><img src="img/2024作品集/品牌/十一.jpg" alt="十一品牌项目" loading="eager"><span class="caption">十一<span>品牌视觉</span></span></a>
-    </section></section>
+
+    <section class="projects" id="works" aria-label="精选项目">
+      <div class="projects-head" data-reveal>
+        <div><span class="section-index">02 / Selected works</span><h2>Selected<br>works</h2></div>
+        <p>点击任一方向展开对应作品与工作流；再次点击可收起，所有图片支持大图与长图阅读。</p>
+      </div>
+      <div class="project-list">
+        <!-- 01 AIGC -->
+        <a class="project" href="#aigc-panel" data-project-filter="aigc" aria-expanded="false" aria-controls="aigc-panel" data-reveal>
+          <span class="project-number">01</span>
+          <h3 class="project-name">AIGC <small>Product image workflow system</small></h3>
+          <span class="project-meta"><span class="project-type">AIGC</span><span class="project-toggle" aria-hidden="true">+</span></span>
+          <div class="project-thumb-wrap">
+            <img class="project-thumb" src="img/aigc精选/精选/樱花粉-22.jpg" alt="AIGC 视觉作品缩略图" style="object-position:center 20%" loading="lazy" decoding="async">
+          </div>
+        </a>
+        <div class="project-panel" id="aigc-panel" data-panel="aigc" hidden>
+          <article class="workflow-card" id="aigc-workflow" aria-label="AIGC 产品视觉工作流">
+            <p class="workflow-eyebrow">AIGC / Product visual workflow <span class="workflow-motion"><i></i>INTERACTIVE</span></p>
+            <div class="workflow-main">
+              <h3 class="workflow-title">从产品实拍，<br>到可批量交付的<br>内容生产。</h3>
+              <p class="workflow-copy">以产品实拍为起点，先完成 AI 渲染，再针对材质、结构、光影与品牌语气进行细节修正，最后稳定产出运营图与模特图。</p>
+            </div>
+            <div class="workflow-steps" role="tablist" aria-label="工作流步骤">
+              <button type="button" class="workflow-step is-active" role="tab" aria-selected="true" data-detail="采集产品多角度实拍底图，锁定真实轮廓、材质与配色基准。"><b>01</b><span>产品实拍</span></button>
+              <button type="button" class="workflow-step" role="tab" aria-selected="false" data-detail="借助 ComfyUI 定制工作流，批量生成场景与光影渲染初稿。"><b>02</b><span>AI 出渲染图</span></button>
+              <button type="button" class="workflow-step" role="tab" aria-selected="false" data-detail="针对产品结构、Logo 清晰度、手部与光影透视逐项精修校对。"><b>03</b><span>细节修正</span></button>
+              <button type="button" class="workflow-step" role="tab" aria-selected="false" data-detail="按渠道比例稳定交付电商运营海报、场景图与模特上身图。"><b>04</b><span>运营图 ＋ 模特图</span></button>
+            </div>
+            <p class="workflow-detail" id="workflowDetail" aria-live="polite">采集产品多角度实拍底图，锁定真实轮廓、材质与配色基准。</p>
+            <p class="workflow-foot"><strong>Codex × ComfyUI</strong><span>对应品类本地工作流从零搭建 · 热门线上工作流复现与适配</span></p>
+          </article>
+          <section class="category-gallery" id="aigc-gallery" data-gallery="aigc" aria-label="AIGC 作品">
+            <div class="topbar"><p class="eyebrow">03 / AIGC works</p><span class="count" data-count-for="aigc">27 selected works</span></div>
+            <div class="gallery-grid" aria-label="AIGC 作品画廊"></div>
+          </section>
+        </div>
+
+        <!-- 02 运营视觉 -->
+        <a class="project" href="#youngkit-panel" data-project-filter="youngkit" aria-expanded="false" aria-controls="youngkit-panel" data-reveal style="--rd:60ms">
+          <span class="project-number">02</span>
+          <h3 class="project-name">运营视觉 <small>Campaign visual system</small></h3>
+          <span class="project-meta"><span class="project-type">CAMPAIGN</span><span class="project-toggle" aria-hidden="true">+</span></span>
+          <div class="project-thumb-wrap">
+            <img class="project-thumb" src="img/运营视觉精选/踏春.jpg" alt="运营视觉作品缩略图" style="object-position:center 38%" loading="lazy" decoding="async">
+          </div>
+        </a>
+        <div class="project-panel" id="youngkit-panel" data-panel="youngkit" hidden>
+          <section class="category-gallery" id="youngkit-gallery" data-gallery="youngkit" aria-label="运营视觉作品">
+            <div class="topbar"><p class="eyebrow">03 / Campaign visuals</p><span class="count" data-count-for="youngkit">21 selected works</span></div>
+            <div class="gallery-grid" aria-label="运营视觉作品画廊"></div>
+          </section>
+        </div>
+
+        <!-- 03 过往作品 -->
+        <a class="project" href="#past-panel" data-project-filter="past" aria-expanded="false" aria-controls="past-panel" data-reveal style="--rd:120ms">
+          <span class="project-number">03</span>
+          <h3 class="project-name">过往作品 <small>Selected archive · 2024</small></h3>
+          <span class="project-meta"><span class="project-type">ARCHIVE</span><span class="project-toggle" aria-hidden="true">+</span></span>
+          <div class="project-thumb-wrap">
+            <img class="project-thumb" src="img/2024作品集/logo/封面/素材艺展-(24).jpg" alt="ELEVEN ULTRA 品牌空间设计缩略图" style="object-position:28% center" loading="lazy" decoding="async">
+          </div>
+        </a>
+        <div class="project-panel" id="past-panel" data-panel="past" hidden>
+          <section class="category-gallery" id="past-gallery" data-gallery="past" aria-label="过往作品">
+            <div class="topbar"><p class="eyebrow">03 / Selected archive</p><span class="count" data-count-for="past">2 selected works</span></div>
+            <div class="gallery-grid" aria-label="过往作品画廊"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery-source" hidden>
+      <!-- AIGC 27 (removed duplicate 场景精选/5.jpg which was identical 2x copy of 4.jpg) -->
+      <a class="work" data-type="aigc" href="img/aigc精选/场景精选/4.jpg" aria-label="查看场景精选 04 全图"><img src="img/aigc精选/场景精选/4.jpg" alt="AIGC 产品场景精选 04" loading="lazy" decoding="async"><span class="caption">Scene study 04<span>AIGC · 产品场景</span></span></a>
+      <a class="work" data-type="aigc" href="img/aigc精选/场景精选/爱是答案-3.jpg" aria-label="查看爱是答案产品场景全图"><img src="img/aigc精选/场景精选/爱是答案-3.jpg" alt="爱是答案 AIGC 产品场景" loading="lazy" decoding="async"><span class="caption">爱是答案<span>AIGC · 产品场景</span></span></a>
+      <a class="work" data-type="aigc" href="img/aigc精选/场景精选/爱意涟漪.jpg" aria-label="查看爱意涟漪产品场景全图"><img src="img/aigc精选/场景精选/爱意涟漪.jpg" alt="爱意涟漪 AIGC 产品场景" loading="lazy" decoding="async"><span class="caption">爱意涟漪<span>AIGC · 产品场景</span></span></a>
+      <a class="work" data-type="aigc" href="img/aigc精选/场景精选/分类购物2.jpg" aria-label="查看分类购物产品场景全图"><img src="img/aigc精选/场景精选/分类购物2.jpg" alt="分类购物 AIGC 产品场景" loading="lazy" decoding="async"><span class="caption">分类购物<span>AIGC · 产品场景</span></span></a>
+      <a class="work" data-type="aigc" href="img/aigc精选/场景精选/天使来电-1.jpg" aria-label="查看天使来电产品场景全图"><img src="img/aigc精选/场景精选/天使来电-1.jpg" alt="天使来电 AIGC 产品场景" loading="lazy" decoding="async"><span class="caption">天使来电<span>AIGC · 产品场景</span></span></a>
+      <a class="work" data-type="aigc" href="img/aigc精选/场景精选/无忧海岸-2.jpg" aria-label="查看无忧海岸产品场景全图"><img src="img/aigc精选/场景精选/无忧海岸-2.jpg" alt="无忧海岸 AIGC 产品场景" loading="lazy" decoding="async"><span class="caption">无忧海岸<span>AIGC · 产品场景</span></span></a>
+      <a class="work" data-type="aigc" href="img/aigc精选/场景精选/沿途有花.jpg" aria-label="查看沿途有花产品场景全图"><img src="img/aigc精选/场景精选/沿途有花.jpg" alt="沿途有花 AIGC 产品场景" loading="lazy" decoding="async"><span class="caption">沿途有花<span>AIGC · 产品场景</span></span></a>
+      <a class="work" data-type="aigc" href="img/aigc精选/精选/1.jpg" aria-label="查看模特精选 01 全图"><img src="img/aigc精选/精选/1.jpg" alt="AIGC 模特融合精选 01" loading="lazy" decoding="async"><span class="caption">Model study 01<span>AIGC · 模特融合</span></span></a>
+      <a class="work" data-type="aigc" href="img/aigc精选/精选/2.jpg" aria-label="查看模特精选 02 全图"><img src="img/aigc精选/精选/2.jpg" alt="AIGC 模特融合精选 02" loading="lazy" decoding="async"><span class="caption">Model study 02<span>AIGC · 模特融合</span></span></a>
+      <a class="work" data-type="aigc" href="img/aigc精选/精选/4.jpg" aria-label="查看模特精选 04 全图"><img src="img/aigc精选/精选/4.jpg" alt="AIGC 模特融合精选 04" loading="lazy" decoding="async"><span class="caption">Model study 04<span>AIGC · 模特融合</span></span></a>
+      <a class="work" data-type="aigc" href="img/aigc精选/精选/5.jpg" aria-label="查看模特精选 05 全图"><img src="img/aigc精选/精选/5.jpg" alt="AIGC 模特融合精选 05" loading="lazy" decoding="async"><span class="caption">Model study 05<span>AIGC · 模特融合</span></span></a>
+      <a class="work" data-type="aigc" href="img/aigc精选/精选/6.jpg" aria-label="查看模特精选 06 全图"><img src="img/aigc精选/精选/6.jpg" alt="AIGC 模特融合精选 06" loading="lazy" decoding="async"><span class="caption">Model study 06<span>AIGC · 模特融合</span></span></a>
+      <a class="work" data-type="aigc" href="img/aigc精选/精选/7.jpg" aria-label="查看模特精选 07 全图"><img src="img/aigc精选/精选/7.jpg" alt="AIGC 模特融合精选 07" loading="lazy" decoding="async"><span class="caption">Model study 07<span>AIGC · 模特融合</span></span></a>
+      <a class="work" data-type="aigc" href="img/aigc精选/精选/8.jpg" aria-label="查看模特精选 08 全图"><img src="img/aigc精选/精选/8.jpg" alt="AIGC 模特融合精选 08" loading="lazy" decoding="async"><span class="caption">Model study 08<span>AIGC · 模特融合</span></span></a>
+      <a class="work" data-type="aigc" href="img/aigc精选/精选/爱是答案.jpg" aria-label="查看爱是答案模特融合全图"><img src="img/aigc精选/精选/爱是答案.jpg" alt="爱是答案 AIGC 模特融合" loading="lazy" decoding="async"><span class="caption">爱是答案<span>AIGC · 模特融合</span></span></a>
+      <a class="work" data-type="aigc" href="img/aigc精选/精选/爱要大写-2.jpg" aria-label="查看爱要大写模特融合全图"><img src="img/aigc精选/精选/爱要大写-2.jpg" alt="爱要大写 AIGC 模特融合" loading="lazy" decoding="async"><span class="caption">爱要大写<span>AIGC · 模特融合</span></span></a>
+      <a class="work" data-type="aigc" href="img/aigc精选/精选/爱意涟漪-3.jpg" aria-label="查看爱意涟漪模特融合全图"><img src="img/aigc精选/精选/爱意涟漪-3.jpg" alt="爱意涟漪 AIGC 模特融合" loading="lazy" decoding="async"><span class="caption">爱意涟漪<span>AIGC · 模特融合</span></span></a>
+      <a class="work" data-type="aigc" href="img/aigc精选/精选/海风手记-2.jpg" aria-label="查看海风手记模特融合全图"><img src="img/aigc精选/精选/海风手记-2.jpg" alt="海风手记 AIGC 模特融合" loading="lazy" decoding="async"><span class="caption">海风手记 02<span>AIGC · 模特融合</span></span></a>
+      <a class="work" data-type="aigc" href="img/aigc精选/精选/海风手记-3.jpg" aria-label="查看海风手记模特融合全图"><img src="img/aigc精选/精选/海风手记-3.jpg" alt="海风手记 AIGC 模特融合" loading="lazy" decoding="async"><span class="caption">海风手记 03<span>AIGC · 模特融合</span></span></a>
+      <a class="work" data-type="aigc" href="img/aigc精选/精选/极光绿-2.jpg" aria-label="查看极光绿模特融合全图"><img src="img/aigc精选/精选/极光绿-2.jpg" alt="极光绿 AIGC 模特融合" loading="lazy" decoding="async"><span class="caption">极光绿<span>AIGC · 模特融合</span></span></a>
+      <a class="work" data-type="aigc" href="img/aigc精选/精选/凯蒂弹钢琴-1.jpg" aria-label="查看凯蒂弹钢琴模特融合全图"><img src="img/aigc精选/精选/凯蒂弹钢琴-1.jpg" alt="凯蒂弹钢琴 AIGC 模特融合" loading="lazy" decoding="async"><span class="caption">凯蒂弹钢琴<span>AIGC · 模特融合</span></span></a>
+      <a class="work" data-type="aigc" href="img/aigc精选/精选/凯蒂猫喝牛奶.jpg" aria-label="查看凯蒂猫喝牛奶模特融合全图"><img src="img/aigc精选/精选/凯蒂猫喝牛奶.jpg" alt="凯蒂猫喝牛奶 AIGC 模特融合" loading="lazy" decoding="async"><span class="caption">凯蒂猫喝牛奶<span>AIGC · 模特融合</span></span></a>
+      <a class="work" data-type="aigc" href="img/aigc精选/精选/天使来电-3.jpg" aria-label="查看天使来电模特融合全图"><img src="img/aigc精选/精选/天使来电-3.jpg" alt="天使来电 AIGC 模特融合" loading="lazy" decoding="async"><span class="caption">天使来电<span>AIGC · 模特融合</span></span></a>
+      <a class="work" data-type="aigc" href="img/aigc精选/精选/星暮紫透明.jpg" aria-label="查看星暮紫模特融合全图"><img src="img/aigc精选/精选/星暮紫透明.jpg" alt="星暮紫 AIGC 模特融合" loading="lazy" decoding="async"><span class="caption">星暮紫<span>AIGC · 模特融合</span></span></a>
+      <a class="work" data-type="aigc" href="img/aigc精选/精选/沿途有花-1.jpg" aria-label="查看沿途有花模特融合全图"><img src="img/aigc精选/精选/沿途有花-1.jpg" alt="沿途有花 AIGC 模特融合" loading="lazy" decoding="async"><span class="caption">沿途有花<span>AIGC · 模特融合</span></span></a>
+      <a class="work" data-type="aigc" href="img/aigc精选/精选/洋甘菊-1.jpg" aria-label="查看洋甘菊模特融合全图"><img src="img/aigc精选/精选/洋甘菊-1.jpg" alt="洋甘菊 AIGC 模特融合" loading="lazy" decoding="async"><span class="caption">洋甘菊<span>AIGC · 模特融合</span></span></a>
+      <a class="work" data-type="aigc" href="img/aigc精选/精选/樱花粉-22.jpg" aria-label="查看樱花粉模特融合全图"><img src="img/aigc精选/精选/樱花粉-22.jpg" alt="樱花粉 AIGC 模特融合" loading="lazy" decoding="async"><span class="caption">樱花粉<span>AIGC · 模特融合</span></span></a>
+
+      <!-- 运营视觉 21 -->
+      <a class="work" data-type="youngkit" href="img/运营视觉精选/2.jpg" aria-label="查看运营视觉 02 全图"><img src="img/运营视觉精选/2.jpg" alt="运营视觉精选 02" loading="lazy" decoding="async"><span class="caption">Campaign study 02<span>运营视觉</span></span></a>
+      <a class="work" data-type="youngkit" href="img/运营视觉精选/3月新品特辑.jpg" aria-label="查看三月新品特辑全图"><img src="img/运营视觉精选/3月新品特辑.jpg" alt="三月新品特辑运营视觉" loading="lazy" decoding="async"><span class="caption">3月新品特辑<span>运营视觉</span></span></a>
+      <a class="work" data-type="youngkit" href="img/运营视觉精选/9.jpg" aria-label="查看雾紫液态硅胶运营视觉全图"><img src="img/运营视觉精选/9.jpg" alt="雾紫液态硅胶运营视觉" loading="lazy" decoding="async"><span class="caption">雾紫液态硅胶<span>运营视觉</span></span></a>
+      <a class="work" data-type="youngkit" href="img/运营视觉精选/1231.jpg" aria-label="查看菱格系列运营视觉全图"><img src="img/运营视觉精选/1231.jpg" alt="菱格系列运营视觉" loading="lazy" decoding="async"><span class="caption">菱格系列<span>运营视觉</span></span></a>
+      <a class="work" data-type="youngkit" href="img/运营视觉精选/元旦.jpg" aria-label="查看元旦运营视觉全图"><img src="img/运营视觉精选/元旦.jpg" alt="元旦运营视觉" loading="lazy" decoding="async"><span class="caption">元旦<span>运营视觉</span></span></a>
+      <a class="work" data-type="youngkit" href="img/运营视觉精选/乐宠.jpg" aria-label="查看乐宠运营视觉全图"><img src="img/运营视觉精选/乐宠.jpg" alt="乐宠运营视觉" loading="lazy" decoding="async"><span class="caption">乐宠<span>运营视觉</span></span></a>
+      <a class="work" data-type="youngkit" href="img/运营视觉精选/新年合辑_画板 1 副本 2.jpg" aria-label="查看蛇年晒新壳新年合辑全图"><img src="img/运营视觉精选/新年合辑_画板 1 副本 2.jpg" alt="蛇年晒新壳新年合辑运营视觉" loading="lazy" decoding="async"><span class="caption">蛇年晒新壳<span>运营视觉</span></span></a>
+      <a class="work" data-type="youngkit" href="img/运营视觉精选/樱花粉电光绿.jpg" aria-label="查看樱花粉电光绿全图"><img src="img/运营视觉精选/樱花粉电光绿.jpg" alt="樱花粉电光绿运营视觉" loading="lazy" decoding="async"><span class="caption">樱花粉 / 电光绿<span>运营视觉</span></span></a>
+      <a class="work" data-type="youngkit" href="img/运营视觉精选/活动.jpg" aria-label="查看活动运营视觉全图"><img src="img/运营视觉精选/活动.jpg" alt="活动运营视觉" loading="lazy" decoding="async"><span class="caption">活动主视觉<span>运营视觉</span></span></a>
+      <a class="work" data-type="youngkit" href="img/运营视觉精选/画板 1.jpg" aria-label="查看甜心派系列全图"><img src="img/运营视觉精选/画板 1.jpg" alt="甜心派系列运营视觉" loading="lazy" decoding="async"><span class="caption">甜心派系列<span>运营视觉</span></span></a>
+      <a class="work" data-type="youngkit" href="img/运营视觉精选/画板 1 (1).jpg" aria-label="查看豹纹系列全图"><img src="img/运营视觉精选/画板 1 (1).jpg" alt="豹纹系列运营视觉" loading="lazy" decoding="async"><span class="caption">豹纹系列<span>运营视觉</span></span></a>
+      <a class="work" data-type="youngkit" href="img/运营视觉精选/画板 1 拷贝.jpg" aria-label="查看春醒系列全图"><img src="img/运营视觉精选/画板 1 拷贝.jpg" alt="春醒系列运营视觉" loading="lazy" decoding="async"><span class="caption">春醒系列<span>运营视觉</span></span></a>
+      <a class="work" data-type="youngkit" href="img/运营视觉精选/番茄3.jpg" aria-label="查看番茄运营视觉全图"><img src="img/运营视觉精选/番茄3.jpg" alt="番茄运营视觉" loading="lazy" decoding="async"><span class="caption">番茄<span>运营视觉</span></span></a>
+      <a class="work" data-type="youngkit" href="img/运营视觉精选/童话.jpg" aria-label="查看童话运营视觉全图"><img src="img/运营视觉精选/童话.jpg" alt="童话运营视觉" loading="lazy" decoding="async"><span class="caption">童话<span>运营视觉</span></span></a>
+      <a class="work" data-type="youngkit" href="img/运营视觉精选/童话2.jpg" aria-label="查看童话系列全图"><img src="img/运营视觉精选/童话2.jpg" alt="童话系列运营视觉" loading="lazy" decoding="async"><span class="caption">童话系列<span>运营视觉</span></span></a>
+      <a class="work" data-type="youngkit" href="img/运营视觉精选/绿.jpg" aria-label="查看绿色运营视觉全图"><img src="img/运营视觉精选/绿.jpg" alt="绿色运营视觉" loading="lazy" decoding="async"><span class="caption">绿色系列<span>运营视觉</span></span></a>
+      <a class="work" data-type="youngkit" href="img/运营视觉精选/萌宠系列.jpg" aria-label="查看萌宠系列全图"><img src="img/运营视觉精选/萌宠系列.jpg" alt="萌宠系列运营视觉" loading="lazy" decoding="async"><span class="caption">萌宠系列<span>运营视觉</span></span></a>
+      <a class="work" data-type="youngkit" href="img/运营视觉精选/蜡笔小新.jpg" aria-label="查看蜡笔小新运营视觉全图"><img src="img/运营视觉精选/蜡笔小新.jpg" alt="蜡笔小新运营视觉" loading="lazy" decoding="async"><span class="caption">蜡笔小新<span>运营视觉</span></span></a>
+      <a class="work" data-type="youngkit" href="img/运营视觉精选/薄荷绿2.jpg" aria-label="查看薄荷绿运营视觉全图"><img src="img/运营视觉精选/薄荷绿2.jpg" alt="薄荷绿运营视觉" loading="lazy" decoding="async"><span class="caption">薄荷绿<span>运营视觉</span></span></a>
+      <a class="work" data-type="youngkit" href="img/运营视觉精选/踏春.jpg" aria-label="查看踏春运营视觉全图"><img src="img/运营视觉精选/踏春.jpg" alt="踏春运营视觉" loading="lazy" decoding="async"><span class="caption">踏春<span>运营视觉</span></span></a>
+      <a class="work" data-type="youngkit" href="img/运营视觉精选/音速黄薰衣紫   2.jpg" aria-label="查看音速黄薰衣紫运营视觉全图"><img src="img/运营视觉精选/音速黄薰衣紫   2.jpg" alt="音速黄薰衣紫运营视觉" loading="lazy" decoding="async"><span class="caption">音速黄 / 薰衣紫<span>运营视觉</span></span></a>
+
+      <!-- 过往作品 2 (long brand case study images) -->
+      <a class="work is-long" data-type="past" data-long="true" href="img/2024作品集/品牌/蛙.jpg" aria-label="查看友蛙记品牌项目长图"><span class="work-badge">长图 · 展开阅读</span><img src="img/2024作品集/品牌/蛙.jpg" alt="友蛙记品牌项目长图" loading="lazy" decoding="async"><span class="caption">友蛙记 · 蛙<span>品牌视觉 · 长图案例</span></span></a>
+      <a class="work is-long" data-type="past" data-long="true" href="img/2024作品集/品牌/十一.jpg" aria-label="查看 ELEVEN ULTRA 品牌项目长图"><span class="work-badge">长图 · 展开阅读</span><img src="img/2024作品集/品牌/十一.jpg" alt="ELEVEN ULTRA 品牌项目长图" loading="lazy" decoding="async"><span class="caption">ELEVEN ULTRA · 十一<span>品牌视觉 · 长图案例</span></span></a>
+    </section>
   </main>
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="作品预览"><button class="close" type="button" aria-label="关闭预览">×</button><div class="lightbox-controls" aria-label="图片缩放"><button class="zoom-out" type="button" aria-label="缩小图片">−</button><button class="zoom-reset" type="button" aria-label="重置图片缩放">100%</button><button class="zoom-in" type="button" aria-label="放大图片">+</button></div><img src="" alt="作品大图"><p id="lightboxCaption"></p></div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="作品预览" aria-hidden="true">
+    <div class="lightbox-topbar">
+      <div class="lightbox-meta">
+        <span id="lightboxCaption"></span>
+        <span class="lightbox-counter" id="lightboxCounter"></span>
+      </div>
+      <div class="lightbox-actions" aria-label="图片控制">
+        <button class="lb-btn long-toggle" id="longToggle" type="button" aria-label="切换适应屏幕或适宽阅读">适屏全貌</button>
+        <button class="lb-btn zoom-out" id="zoomOut" type="button" aria-label="缩小图片">−</button>
+        <button class="lb-btn zoom-reset" id="zoomReset" type="button" aria-label="重置缩放">100%</button>
+        <button class="lb-btn zoom-in" id="zoomIn" type="button" aria-label="放大图片">+</button>
+        <button class="lb-btn close" id="lightboxClose" type="button" aria-label="关闭预览">×</button>
+      </div>
+    </div>
+    <button class="lightbox-nav lightbox-prev" id="lightboxPrev" type="button" aria-label="上一张作品">‹</button>
+    <div class="lightbox-stage" id="lightboxStage">
+      <div class="lightbox-spinner" id="lightboxSpinner" aria-hidden="true"></div>
+      <img id="lightboxImg" src="" alt="">
+    </div>
+    <button class="lightbox-nav lightbox-next" id="lightboxNext" type="button" aria-label="下一张作品">›</button>
+    <div class="lightbox-hint" id="lightboxHint">← / → 切换 · 滚轮或点击缩放 · Esc 关闭</div>
+  </div>
+
   <script>
-    const works = [...document.querySelectorAll('.work')];
-    const workflowPanels = [...document.querySelectorAll('[data-workflow]')];
-    const galleryPanels = [...document.querySelectorAll('[data-gallery]')];
-    const buttons = [...document.querySelectorAll('[data-filter]')];
-    const pageLinks = [...document.querySelectorAll('.nav a')];
-    const sidebar = document.getElementById('sidebar');
-    const menu = document.querySelector('.menu');
-    works.forEach(work => document.querySelector(`[data-gallery="${work.dataset.type}"] .gallery`)?.append(work));
-    function applyFilter(filter) {
-      buttons.forEach(item => item.classList.toggle('active', item.dataset.filter === filter));
-      workflowPanels.forEach(panel => panel.hidden = panel.dataset.workflow !== filter);
-      galleryPanels.forEach(panel => panel.hidden = panel.dataset.gallery !== filter);
-      sidebar.classList.remove('open'); if(menu) menu.setAttribute('aria-expanded','false');
-    }
-    buttons.forEach(button => button.addEventListener('click', () => {
-      applyFilter(button.dataset.filter);
-      requestAnimationFrame(() => document.querySelector(button.dataset.target)?.scrollIntoView({ behavior:'smooth', block:'start' }));
-    }));
-    document.querySelectorAll('[data-project-filter]').forEach(project => project.addEventListener('click', event => { event.preventDefault(); applyFilter(project.dataset.projectFilter); requestAnimationFrame(() => document.querySelector(project.getAttribute('href'))?.scrollIntoView({ behavior:'smooth', block:'start' })); }));
-    pageLinks.forEach(link => link.addEventListener('click', () => { pageLinks.forEach(item => item.classList.toggle('active', item === link)); sidebar.classList.remove('open'); if(menu) menu.setAttribute('aria-expanded','false'); }));
-    function toggleMenu() { sidebar.classList.toggle('open'); menu.setAttribute('aria-expanded', sidebar.classList.contains('open')); }
-    const lightbox = document.getElementById('lightbox'); const lightboxImage = lightbox.querySelector('img'); const zoomOut = lightbox.querySelector('.zoom-out'); const zoomReset = lightbox.querySelector('.zoom-reset'); const zoomIn = lightbox.querySelector('.zoom-in'); let zoomLevel = 1;
-    function renderZoom() { const baseWidth = lightboxImage.naturalWidth ? Math.min(lightboxImage.naturalWidth, window.innerWidth * .9, lightboxImage.naturalWidth * (window.innerHeight * .85 / lightboxImage.naturalHeight)) : 0; lightbox.classList.toggle('zoomed', zoomLevel > 1); lightboxImage.style.width = zoomLevel > 1 && baseWidth ? `${Math.round(baseWidth * zoomLevel)}px` : ''; zoomReset.textContent = `${Math.round(zoomLevel * 100)}%`; zoomOut.disabled = zoomLevel <= 1; }
-    function setZoom(level) { zoomLevel = Math.max(1, Math.min(6, level)); renderZoom(); }
-    function resetZoom() { setZoom(1); }
-    works.forEach(work => work.addEventListener('click', event => { event.preventDefault(); resetZoom(); lightboxImage.src = work.href; lightboxImage.alt = work.querySelector('img').alt; document.getElementById('lightboxCaption').textContent = work.querySelector('.caption').textContent.replace(/\s+/g,' ').trim(); lightbox.classList.add('open'); document.body.style.overflow='hidden'; }));
-    lightboxImage.addEventListener('load', resetZoom); lightboxImage.addEventListener('click', () => setZoom(zoomLevel > 1 ? 1 : 2)); zoomIn.addEventListener('click', () => setZoom(zoomLevel + .5)); zoomOut.addEventListener('click', () => setZoom(zoomLevel - .5)); zoomReset.addEventListener('click', resetZoom);
-    function closeLightbox() { resetZoom(); lightbox.classList.remove('open'); document.body.style.overflow=''; }
-    lightbox.querySelector('.close').addEventListener('click', closeLightbox);
-    lightbox.addEventListener('click', event => { if(event.target === lightbox) closeLightbox(); });
-    document.addEventListener('keydown', event => { if(event.key === 'Escape') closeLightbox(); if(lightbox.classList.contains('open') && (event.key === '+' || event.key === '=')) setZoom(zoomLevel + .5); if(lightbox.classList.contains('open') && event.key === '-') setZoom(zoomLevel - .5); });
+    (() => {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const works = [...document.querySelectorAll('.work')];
+      const panels = [...document.querySelectorAll('[data-panel]')];
+      const filterButtons = [...document.querySelectorAll('[data-filter]')];
+      const projectTriggers = [...document.querySelectorAll('[data-project-filter]')];
+      const sectionLinks = [...document.querySelectorAll('.nav a[data-section]')];
+      const sidebar = document.getElementById('sidebar');
+      const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+      const menuBtn = document.getElementById('menuBtn');
+      const scrollProgressBar = document.getElementById('scrollProgressBar');
+      const heroImage = document.getElementById('heroImage');
+
+      // Group works into gallery grids & sync dynamic counts
+      const worksByType = {};
+      works.forEach(work => {
+        const type = work.dataset.type;
+        if (!worksByType[type]) worksByType[type] = [];
+        worksByType[type].push(work);
+        document.querySelector(`[data-gallery="${type}"] .gallery-grid`)?.append(work);
+        const img = work.querySelector('img');
+        if (img) {
+          const markLoaded = () => work.classList.add('is-loaded');
+          if (img.complete && img.naturalWidth > 0) markLoaded();
+          else {
+            img.addEventListener('load', markLoaded, { once: true });
+            img.addEventListener('error', markLoaded, { once: true });
+          }
+        }
+      });
+      Object.entries(worksByType).forEach(([type, list]) => {
+        const countEl = document.querySelector(`[data-count-for="${type}"]`);
+        if (countEl) countEl.textContent = `${list.length} selected works`;
+      });
+
+      // Scroll progress + subtle hero parallax
+      let ticking = false;
+      function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          const doc = document.documentElement;
+          const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+          const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+          scrollProgressBar.style.transform = `scaleX(${ratio})`;
+          if (!reducedMotion && heroImage && window.scrollY < window.innerHeight * 1.1) {
+            heroImage.style.transform = `translate3d(0, ${Math.round(window.scrollY * 0.14)}px, 0)`;
+          }
+          ticking = false;
+        });
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      // Scroll reveal observer
+      const revealItems = [...document.querySelectorAll('[data-reveal]')];
+      if ('IntersectionObserver' in window && !reducedMotion) {
+        const revealObserver = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('in-view');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+        revealItems.forEach(el => revealObserver.observe(el));
+      } else {
+        revealItems.forEach(el => el.classList.add('in-view'));
+      }
+
+      // Single active nav helper + ScrollSpy
+      let activeFilter = null;
+      function setActiveSection(id) {
+        if (activeFilter) return; // keep filter highlight cleanly single
+        sectionLinks.forEach(link => link.classList.toggle('active', link.dataset.section === id));
+      }
+      if ('IntersectionObserver' in window) {
+        const spySections = ['index', 'profile', 'works']
+          .map(id => document.getElementById(id))
+          .filter(Boolean);
+        const spy = new IntersectionObserver(entries => {
+          if (activeFilter) return;
+          const visible = entries
+            .filter(e => e.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+          if (visible[0]) setActiveSection(visible[0].target.id);
+        }, { threshold: [0.15, 0.4, 0.7], rootMargin: '-15% 0px -35% 0px' });
+        spySections.forEach(sec => spy.observe(sec));
+      }
+
+      // Mobile drawer
+      function setMenuOpen(open) {
+        sidebar.classList.toggle('open', open);
+        sidebarBackdrop.classList.toggle('open', open);
+        menuBtn.setAttribute('aria-expanded', String(open));
+        menuBtn.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+        menuBtn.textContent = open ? '×' : '≡';
+        document.body.style.overflow = open ? 'hidden' : '';
+      }
+      menuBtn.addEventListener('click', () => setMenuOpen(!sidebar.classList.contains('open')));
+      sidebarBackdrop.addEventListener('click', () => setMenuOpen(false));
+
+      // Section links click
+      sectionLinks.forEach(link => {
+        link.addEventListener('click', () => {
+          activeFilter = null;
+          filterButtons.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-expanded', 'false'); });
+          sectionLinks.forEach(l => l.classList.toggle('active', l === link));
+          if (window.innerWidth <= 780) setMenuOpen(false);
+        });
+      });
+
+      // Expand / collapse category panel with staggered card animation
+      function setFilter(filter, { scroll = true, allowToggle = true, updateHash = true } = {}) {
+        const next = (allowToggle && activeFilter === filter) ? null : filter;
+        activeFilter = next;
+
+        // Single clean active state in sidebar
+        filterButtons.forEach(btn => {
+          const isMatch = btn.dataset.filter === next;
+          btn.classList.toggle('active', isMatch);
+          btn.setAttribute('aria-expanded', String(isMatch));
+        });
+        sectionLinks.forEach(link => link.classList.toggle('active', !next && link.dataset.section === 'works'));
+        projectTriggers.forEach(proj => proj.setAttribute('aria-expanded', String(proj.dataset.projectFilter === next)));
+
+        panels.forEach(panel => {
+          const isMatch = panel.dataset.panel === next;
+          panel.hidden = !isMatch;
+          panel.classList.remove('is-entering');
+          if (isMatch) {
+            void panel.offsetWidth;
+            panel.classList.add('is-entering');
+            const cards = [...panel.querySelectorAll('.work')];
+            cards.forEach((card, idx) => {
+              card.classList.remove('is-entering');
+              card.style.setProperty('--stagger', `${Math.min(idx, 10) * 38}ms`);
+              void card.offsetWidth;
+              card.classList.add('is-entering');
+            });
+          }
+        });
+
+        if (next === 'aigc') workflowAuto.resume();
+        else workflowAuto.pause();
+
+        if (updateHash) {
+          history.replaceState(null, '', next ? `#${next}` : '#works');
+        }
+
+        if (window.innerWidth <= 780) setMenuOpen(false);
+
+        if (scroll && next) {
+          const target = document.querySelector(`[data-project-filter="${next}"]`) || document.getElementById(`${next}-panel`);
+          if (target) {
+            setTimeout(() => {
+              target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+            }, 60);
+          }
+        }
+      }
+
+      filterButtons.forEach(btn => {
+        btn.addEventListener('click', () => setFilter(btn.dataset.filter, { allowToggle: false }));
+      });
+      projectTriggers.forEach(proj => {
+        proj.addEventListener('click', event => {
+          event.preventDefault();
+          setFilter(proj.dataset.projectFilter, { allowToggle: true });
+        });
+      });
+
+      // Interactive AIGC Workflow Card
+      const workflowCard = document.getElementById('aigc-workflow');
+      const workflowSteps = [...workflowCard.querySelectorAll('.workflow-step')];
+      const workflowDetail = document.getElementById('workflowDetail');
+      let wfIndex = 0;
+      let wfTimer = null;
+      let wfHovered = false;
+      let wfInView = false;
+
+      function activateStep(index) {
+        wfIndex = (index + workflowSteps.length) % workflowSteps.length;
+        workflowSteps.forEach((step, i) => {
+          const active = i === wfIndex;
+          step.classList.toggle('is-active', active);
+          step.setAttribute('aria-selected', String(active));
+        });
+        const nextText = workflowSteps[wfIndex].dataset.detail || '';
+        if (workflowDetail.textContent !== nextText) {
+          workflowDetail.classList.add('is-switching');
+          setTimeout(() => {
+            workflowDetail.textContent = nextText;
+            workflowDetail.classList.remove('is-switching');
+          }, 120);
+        }
+      }
+
+      const workflowAuto = {
+        start() {
+          this.stop();
+          if (reducedMotion || wfHovered || !wfInView || activeFilter !== 'aigc') {
+            workflowCard.classList.add('is-paused');
+            return;
+          }
+          workflowCard.classList.remove('is-paused');
+          wfTimer = setInterval(() => activateStep(wfIndex + 1), 2600);
+        },
+        stop() {
+          if (wfTimer) { clearInterval(wfTimer); wfTimer = null; }
+        },
+        pause() { this.stop(); workflowCard.classList.add('is-paused'); },
+        resume() { this.start(); }
+      };
+
+      workflowSteps.forEach((step, i) => {
+        step.addEventListener('click', () => { activateStep(i); workflowAuto.stop(); });
+        step.addEventListener('mouseenter', () => { wfHovered = true; activateStep(i); workflowAuto.pause(); });
+        step.addEventListener('focus', () => { wfHovered = true; activateStep(i); workflowAuto.pause(); });
+      });
+      workflowCard.addEventListener('mouseleave', () => { wfHovered = false; workflowAuto.start(); });
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(entries => {
+          wfInView = entries[0]?.isIntersecting || false;
+          if (wfInView) workflowAuto.start(); else workflowAuto.pause();
+        }, { threshold: 0.2 }).observe(workflowCard);
+      }
+
+      // Upgraded Lightbox (prev/next, swipe, wheel zoom, drag pan, long-image read mode, focus restore)
+      const lightbox = document.getElementById('lightbox');
+      const lbStage = document.getElementById('lightboxStage');
+      const lbImg = document.getElementById('lightboxImg');
+      const lbCaption = document.getElementById('lightboxCaption');
+      const lbCounter = document.getElementById('lightboxCounter');
+      const lbSpinner = document.getElementById('lightboxSpinner');
+      const lbHint = document.getElementById('lightboxHint');
+      const lbPrev = document.getElementById('lightboxPrev');
+      const lbNext = document.getElementById('lightboxNext');
+      const lbClose = document.getElementById('lightboxClose');
+      const longToggle = document.getElementById('longToggle');
+      const zoomOut = document.getElementById('zoomOut');
+      const zoomReset = document.getElementById('zoomReset');
+      const zoomIn = document.getElementById('zoomIn');
+
+      let currentList = [];
+      let currentIndex = -1;
+      let lastTrigger = null;
+      let zoomLevel = 1;
+      let isLongImage = false;
+      let longReadMode = true; // default readable fit-width for ultra-tall brand case studies
+      let loadToken = 0;
+
+      function getFitWidth() {
+        const natW = lbImg.naturalWidth;
+        const natH = lbImg.naturalHeight;
+        if (!natW || !natH) return 0;
+        const availW = Math.max(240, window.innerWidth - (window.innerWidth <= 780 ? 24 : 144));
+        const availH = Math.max(200, window.innerHeight - 120);
+        return Math.min(natW, availW, natW * (availH / natH));
+      }
+
+      function getLongBaseWidth() {
+        const natW = lbImg.naturalWidth || 980;
+        const pad = window.innerWidth <= 780 ? 16 : 64;
+        return Math.min(natW, 1020, Math.max(280, window.innerWidth - pad));
+      }
+
+      function renderZoom() {
+        const scrollable = (isLongImage && longReadMode) || zoomLevel > 1;
+        lightbox.classList.toggle('scrollable', scrollable);
+        lightbox.classList.toggle('is-long-image', isLongImage);
+        lightbox.classList.toggle('long-fit', isLongImage && !longReadMode);
+
+        if (isLongImage && longReadMode) {
+          const w = Math.round(getLongBaseWidth() * zoomLevel);
+          lbImg.style.width = `${w}px`;
+          lbImg.style.height = 'auto';
+          longToggle.textContent = '适屏全貌';
+          lbHint.textContent = '长图模式 · 向下滚动阅读 · ← / → 切换 · Esc 关闭';
+        } else if (zoomLevel > 1) {
+          const base = getFitWidth();
+          lbImg.style.width = base ? `${Math.round(base * zoomLevel)}px` : '';
+          lbImg.style.height = 'auto';
+          longToggle.textContent = '适宽阅读';
+          lbHint.textContent = '拖拽平移 · 滚轮缩放 · 点击还原 · Esc 关闭';
+        } else {
+          lbImg.style.width = '';
+          lbImg.style.height = '';
+          longToggle.textContent = '适宽阅读';
+          lbHint.textContent = '← / → 切换 · 滚轮或点击缩放 · Esc 关闭';
+        }
+        zoomReset.textContent = `${Math.round(zoomLevel * 100)}%`;
+        zoomOut.disabled = zoomLevel <= (isLongImage && longReadMode ? 0.5 : 1);
+        zoomIn.disabled = zoomLevel >= 4;
+      }
+
+      function setZoom(level) {
+        const minZoom = (isLongImage && longReadMode) ? 0.5 : 1;
+        zoomLevel = Math.max(minZoom, Math.min(4, Math.round(level * 100) / 100));
+        renderZoom();
+      }
+
+      function loadLightboxItem(index) {
+        if (!currentList.length) return;
+        currentIndex = (index + currentList.length) % currentList.length;
+        const work = currentList[currentIndex];
+        const token = ++loadToken;
+        zoomLevel = 1;
+        isLongImage = work.dataset.long === 'true';
+        longReadMode = isLongImage;
+
+        const captionText = work.querySelector('.caption')?.innerText.replace(/\s+/g, ' ').trim() || '';
+        lbCaption.textContent = captionText;
+        lbCounter.textContent = `${currentIndex + 1} / ${currentList.length}`;
+        lbPrev.disabled = currentList.length <= 1;
+        lbNext.disabled = currentList.length <= 1;
+
+        // Clear old image so it never flashes while next loads
+        lbImg.classList.remove('is-ready');
+        lbImg.removeAttribute('src');
+        lbSpinner.classList.add('active');
+        lbStage.scrollTop = 0;
+        lbStage.scrollLeft = 0;
+
+        const preloader = new Image();
+        preloader.onload = () => {
+          if (token !== loadToken) return;
+          lbImg.src = work.getAttribute('href');
+          lbImg.alt = work.querySelector('img')?.alt || captionText;
+          isLongImage = work.dataset.long === 'true' || (preloader.naturalHeight / Math.max(1, preloader.naturalWidth) > 2.2);
+          longReadMode = isLongImage;
+          lbSpinner.classList.remove('active');
+          renderZoom();
+          lbStage.scrollTop = 0;
+          requestAnimationFrame(() => lbImg.classList.add('is-ready'));
+        };
+        preloader.onerror = () => {
+          if (token !== loadToken) return;
+          lbSpinner.classList.remove('active');
+          lbCaption.textContent = `${captionText}（图片加载失败）`;
+        };
+        preloader.src = work.getAttribute('href');
+      }
+
+      function openLightbox(work) {
+        lastTrigger = work;
+        const type = work.dataset.type;
+        currentList = worksByType[type] || [work];
+        const idx = currentList.indexOf(work);
+        lightbox.classList.add('open');
+        lightbox.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        loadLightboxItem(idx >= 0 ? idx : 0);
+        lbClose.focus({ preventScroll: true });
+      }
+
+      function closeLightbox() {
+        if (!lightbox.classList.contains('open')) return;
+        loadToken++;
+        lightbox.classList.remove('open', 'scrollable', 'is-long-image', 'long-fit', 'is-dragging');
+        lightbox.setAttribute('aria-hidden', 'true');
+        lbImg.classList.remove('is-ready');
+        lbImg.removeAttribute('src');
+        lbSpinner.classList.remove('active');
+        document.body.style.overflow = '';
+        if (lastTrigger) {
+          lastTrigger.focus({ preventScroll: true });
+          lastTrigger = null;
+        }
+      }
+
+      works.forEach(work => {
+        work.addEventListener('click', event => {
+          event.preventDefault();
+          openLightbox(work);
+        });
+      });
+
+      lbPrev.addEventListener('click', e => { e.stopPropagation(); loadLightboxItem(currentIndex - 1); });
+      lbNext.addEventListener('click', e => { e.stopPropagation(); loadLightboxItem(currentIndex + 1); });
+      lbClose.addEventListener('click', closeLightbox);
+      zoomIn.addEventListener('click', () => setZoom(zoomLevel + 0.5));
+      zoomOut.addEventListener('click', () => setZoom(zoomLevel - 0.5));
+      zoomReset.addEventListener('click', () => setZoom(1));
+      longToggle.addEventListener('click', () => {
+        longReadMode = !longReadMode;
+        zoomLevel = 1;
+        lbStage.scrollTop = 0;
+        renderZoom();
+      });
+
+      // Click backdrop to close, click image to toggle zoom
+      lbStage.addEventListener('click', event => {
+        if (dragMoved) { dragMoved = false; return; }
+        if (event.target === lbStage) closeLightbox();
+      });
+      lbImg.addEventListener('click', event => {
+        event.stopPropagation();
+        if (dragMoved) { dragMoved = false; return; }
+        if (isLongImage && longReadMode) return;
+        setZoom(zoomLevel > 1 ? 1 : 2);
+      });
+
+      // Wheel zoom (normal image or Ctrl+wheel on long image so vertical reading still works!)
+      lbStage.addEventListener('wheel', event => {
+        if (!lightbox.classList.contains('open')) return;
+        if (isLongImage && longReadMode && !event.ctrlKey && !event.metaKey) return;
+        event.preventDefault();
+        const delta = event.deltaY < 0 ? 0.25 : -0.25;
+        setZoom(zoomLevel + delta);
+      }, { passive: false });
+
+      // Drag to pan when scrollable
+      let isDragging = false, dragMoved = false, startX = 0, startY = 0, startSL = 0, startST = 0;
+      lbStage.addEventListener('mousedown', event => {
+        if (!lightbox.classList.contains('scrollable') || event.button !== 0) return;
+        isDragging = true;
+        dragMoved = false;
+        startX = event.clientX;
+        startY = event.clientY;
+        startSL = lbStage.scrollLeft;
+        startST = lbStage.scrollTop;
+        lightbox.classList.add('is-dragging');
+      });
+      window.addEventListener('mousemove', event => {
+        if (!isDragging) return;
+        const dx = event.clientX - startX;
+        const dy = event.clientY - startY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) dragMoved = true;
+        lbStage.scrollLeft = startSL - dx;
+        lbStage.scrollTop = startST - dy;
+      });
+      window.addEventListener('mouseup', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        lightbox.classList.remove('is-dragging');
+      });
+
+      // Touch swipe prev/next when not zoomed
+      let touchX = 0, touchY = 0;
+      lbStage.addEventListener('touchstart', event => {
+        if (event.touches.length !== 1) return;
+        touchX = event.touches[0].clientX;
+        touchY = event.touches[0].clientY;
+      }, { passive: true });
+      lbStage.addEventListener('touchend', event => {
+        if (zoomLevel > 1 || event.changedTouches.length !== 1) return;
+        const dx = event.changedTouches[0].clientX - touchX;
+        const dy = event.changedTouches[0].clientY - touchY;
+        if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.4 && currentList.length > 1) {
+          loadLightboxItem(dx < 0 ? currentIndex + 1 : currentIndex - 1);
+        }
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        if (lightbox.classList.contains('open')) renderZoom();
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+          if (lightbox.classList.contains('open')) closeLightbox();
+          else if (sidebar.classList.contains('open')) setMenuOpen(false);
+          return;
+        }
+        if (!lightbox.classList.contains('open')) return;
+        if (event.key === 'ArrowRight') { event.preventDefault(); loadLightboxItem(currentIndex + 1); }
+        else if (event.key === 'ArrowLeft') { event.preventDefault(); loadLightboxItem(currentIndex - 1); }
+        else if (event.key === '+' || event.key === '=') setZoom(zoomLevel + 0.5);
+        else if (event.key === '-') setZoom(zoomLevel - 0.5);
+        else if (event.key === '0') setZoom(1);
+      });
+
+      // Open category if URL hash matches (#aigc / #youngkit / #past)
+      const initialHash = location.hash.replace('#', '');
+      if (['aigc', 'youngkit', 'past'].includes(initialHash)) {
+        setFilter(initialHash, { scroll: false, allowToggle: false, updateHash: false });
+      }
+    })();
   </script>
 </body>
 </html>
